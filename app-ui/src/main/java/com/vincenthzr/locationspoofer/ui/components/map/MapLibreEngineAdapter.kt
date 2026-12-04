@@ -3,6 +3,7 @@
 package com.vincenthzr.locationspoofer.ui.components.map
 
 import android.content.Context
+import com.vincenthzr.locationspoofer.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -371,13 +372,40 @@ class MapLibreControllerImpl(
             custom.isNotEmpty() ->
                 Style.Builder().fromJson(buildRasterStyleJson(custom))
 
+            // 深色底图用仓库内置的定制样式，不再直连 OpenFreeMap 官方 dark：
+            // 官方 dark 只有 47 个图层，相较 liberty（111 层）**整组缺少 poi / park /
+            // aerodrome_label 三类图层**——这就是深色下操场、公交站、跑步小人图标
+            // 整体消失的原因（不是图标太暗，而是根本没有这些图层）。
+            // 同时官方 dark 的 highway_minor 是 #181818、背景 rgb(12,12,12)，几乎同色，
+            // 道路名 rgba(80,78,78) 也偏暗，因此一并提亮道路与文字配色。
+            // 定制样式补回了 park / poi_r20 / poi_r7 / poi_r1 / poi_transit 共 6 层，
+            // 并整体重调深色配色，sprite 与 glyphs 仍指向 OpenFreeMap 官方资源。
+            isDarkMode ->
+                Style.Builder().fromJson(darkVectorStyleJson())
             else ->
-                Style.Builder().fromUri(if (isDarkMode) VECTOR_DARK_STYLE_URL else VECTOR_LIGHT_STYLE_URL)
+                Style.Builder().fromUri(VECTOR_LIGHT_STYLE_URL)
         }
         map.setStyle(builder) { style ->
             rebuildOverlays(style)
         }
     }
+
+    /**
+     * 读取内置的深色矢量样式 JSON。
+     *
+     * 放在 res/raw 而不是直连官方 dark 样式，是为了修正官方样式在深色下的两个问题：
+     * 1. 缺少 poi / park / aerodrome_label 图层，导致操场、公交站、跑步小人等图标
+     *    在深色底图上完全不显示；
+     * 2. 道路与文字配色过暗（highway_minor #181818 对背景 rgb(12,12,12)），
+     *    导致路网和路名几乎看不清。
+     *
+     * 读取失败时回退到官方在线样式，保证底图在任何情况下都能出来。
+     */
+    private fun darkVectorStyleJson(): String = runCatching {
+        context.resources.openRawResource(R.raw.map_style_dark_ofm)
+            .bufferedReader()
+            .use { it.readText() }
+    }.getOrElse { VECTOR_DARK_STYLE_URL }
 
     /** 读取用户自定义瓦片地址；留空表示使用内置 OpenFreeMap 矢量样式。 */
     private fun customTileUrl(): String = context
