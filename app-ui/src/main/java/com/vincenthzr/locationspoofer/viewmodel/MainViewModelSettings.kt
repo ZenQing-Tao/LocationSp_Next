@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.vincenthzr.locationspoofer.ui.R
 import com.vincenthzr.locationspoofer.data.model.RoutePoint
 import com.vincenthzr.locationspoofer.utils.AltitudeModel
+import com.vincenthzr.locationspoofer.utils.AppThemeMode
 import com.vincenthzr.locationspoofer.data.model.RoutePlanStage
 import com.vincenthzr.locationspoofer.data.model.AppMapType
 import com.vincenthzr.locationspoofer.data.model.MapEngine
@@ -379,6 +380,23 @@ internal fun MainViewModel.selectLanguage(languageCode: String) {
     settingsRepository.setLanguageSet(true)
     _uiState.update { it.copy(isLanguageSet = true, currentLanguage = languageCode) }
 }
+
+/**
+ * 设置深浅色偏好。
+ *
+ * 写盘 + 更新状态后需要让界面立刻换成新配色：Compose 侧靠 `uiState.themeMode`
+ * 重组即可，但 Activity 的 `resources.configuration.uiMode` 也要跟着重建，
+ * 否则 `Activity.setContent` 之外的部分（对话框、Toast 样式、系统栏）会保持旧值。
+ * 重建由 UI 层调用 `Activity.recreate()` 完成，这里不依赖任何 Android UI 类型，
+ * 保持 ViewModel 可测试。
+ */
+internal fun MainViewModel.selectThemeMode(mode: String) {
+    val normalized = if (AppThemeMode.all().contains(mode)) mode else AppThemeMode.SYSTEM
+    settingsRepository.setThemeMode(normalized)
+    _uiState.update { it.copy(themeMode = normalized) }
+}
+
+fun MainViewModel.getSavedThemeMode(): String = settingsRepository.getThemeMode()
 
 fun MainViewModel.getSavedLanguage(): String = settingsRepository.getLanguage()
 

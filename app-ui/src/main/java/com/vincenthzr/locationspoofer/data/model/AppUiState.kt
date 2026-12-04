@@ -67,6 +67,8 @@ data class AppState(
     val isInitializing: Boolean = true,
     val isLanguageSet: Boolean = true, // 默认为 true，以避免在不需要时发生闪烁
     val currentLanguage: String = "",
+    /** 深色模式偏好：system / light / dark，默认跟随系统 */
+    val themeMode: String = com.vincenthzr.locationspoofer.utils.AppThemeMode.SYSTEM,
     val hasRootAccess: Boolean = false,
     val rootSolution: RootSolution = RootSolution.AUTO,
     val vendorScheme: VendorScheme = VendorScheme.AUTO,

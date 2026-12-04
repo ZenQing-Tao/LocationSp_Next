@@ -465,12 +465,12 @@
     <string name="native_location_blocked_hint">Spoofing is active, so native location may be intercepted and return the simulated point. Stop spoofing first to read your real position.</string>
     <string name="native_location_timeout">Location timed out: weak GPS signal. Try again in the open, or enter coordinates manually.</string>
     <string name="pace_variation_title">تفاوت السرعة لكل كيلومتر</string>
-    <string name="pace_variation_desc">وضع المسار فقط. تتغير سرعة كل كيلومتر بمقدار ثابت.</string>
+    <string name="pace_variation_desc">وضع المسار فقط. يتفاوت إيقاع كل كيلومتر حول الهدف بسعة ثابتة (تموج متناوب).</string>
     <string name="fatigue_title">الإجهاد</string>
-    <string name="fatigue_desc">وضع المسار فقط. تتباطأ السرعة بشكل طبيعي ابتداءً من المسافة المحددة أدناه.</string>
+    <string name="fatigue_desc">وضع المسار فقط. تتباطأ السرعة بشكل طبيعي ابتداءً من المسافة المحددة أدناه. بمقدار ثابت لكل كيلومتر (ضعيف +4 ث/كم، قوي +10 ث/كم)، مع تقليل سعة تفاوت الإيقاع تلقائيًا لإبقاء التباطؤ واضحًا.</string>
     <string name="fatigue_off">إيقاف</string>
-    <string name="fatigue_weak">ضعيف</string>
-    <string name="fatigue_strong">قوي</string>
+    <string name="fatigue_weak">ضعيف (+4 ث/كم)</string>
+    <string name="fatigue_strong">قوي (+10 ث/كم)</string>
     <string name="first_km_title">تسريع الكيلومتر الأول</string>
     <string name="first_km_desc">وضع المسار فقط. ابدأ أسرع قليلاً ثم عد إلى السرعة المستهدفة.</string>
     <string name="fatigue_start_title">ابدأ التباطؤ بعد</string>
@@ -508,4 +508,14 @@
     <string name="trajectory_close_loop_title">إغلاق الحلقة تلقائياً</string>
     <string name="trajectory_close_loop_desc">إذا كانت نقطة النهاية ضمن 15 متراً من نقطة البداية، يتم ربطهما لتصبح المسار حلقة مغلقة بدلاً من العودة بالطريق نفسه.</string>
     <string name="trajectory_locating_origin">جاري تحديد نقطة بداءة دقيقة...</string>
+    <!-- الوضع الداكن (issue #5) -->
+    <string name="theme_mode_title">الوضع الداكن</string>
+    <string name="theme_mode_desc">اختر ألوان الواجهة؛ ثبّت الوضع الفاتح إن كانت الخريطة الداكنة غير واضحة</string>
+    <string name="theme_mode_system">حسب النظام</string>
+    <string name="theme_mode_system_desc">يتغير مع تبديل النظام بين الفاتح والداكن</string>
+    <string name="theme_mode_light">فاتح دائماً</string>
+    <string name="theme_mode_light_desc">تبقى الواجهة والخريطة فاتحة بغض النظر عن إعداد النظام</string>
+    <string name="theme_mode_dark">داكن دائماً</string>
+    <string name="theme_mode_dark_desc">تبقى الواجهة والخريطة داكنة بغض النظر عن إعداد النظام</string>
+    <string name="theme_mode_note">هذا الخيار يغيّر ألوان التطبيق ونمط الخريطة فقط، ولا يعدّل إعدادات النظام ولا يؤثر على التطبيقات الأخرى.</string>
 </resources>

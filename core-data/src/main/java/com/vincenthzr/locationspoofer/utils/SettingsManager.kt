@@ -39,6 +39,20 @@ class SettingsManager(context: Context) {
         get() = prefs.getString("language", "") ?: ""
         set(value) = prefs.edit().putString("language", value).apply()
 
+    /**
+     * 深色模式偏好，三档字符串（见 `AppThemeMode`）：
+     * - `system` 跟随系统（默认，保持 3.2.2 之前的行为）
+     * - `light`  强制浅色
+     * - `dark`   强制深色
+     *
+     * 读取时做一次容错：历史版本里可能残留未知值，统一回落 `system`。
+     */
+    var themeMode: String
+        get() = prefs.getString("theme_mode", AppThemeMode.SYSTEM).let { raw ->
+            AppThemeMode.all().firstOrNull { it == raw } ?: AppThemeMode.SYSTEM
+        }
+        set(value) = prefs.edit().putString("theme_mode", value).apply()
+
     var isLanguageSet: Boolean
         get() = prefs.getBoolean("is_language_set", false)
         set(value) = prefs.edit().putBoolean("is_language_set", value).apply()

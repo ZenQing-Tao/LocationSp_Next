@@ -653,12 +653,12 @@ Error details: %s</string>
     <string name="native_location_blocked_hint">Spoofing is active, so native location may be intercepted and return the simulated point. Stop spoofing first to read your real position.</string>
     <string name="native_location_timeout">Location timed out: weak GPS signal. Try again in the open, or enter coordinates manually.</string>
     <string name="pace_variation_title">Per-kilometer pace variation</string>
-    <string name="pace_variation_desc">Route mode only. Each kilometer changes the pace by a fixed amount.</string>
+    <string name="pace_variation_desc">Route mode only. The pace of each kilometer varies around the target by a fixed amplitude (wave-shaped, alternating).</string>
     <string name="fatigue_title">Fatigue</string>
-    <string name="fatigue_desc">Route mode only. Pace decays naturally starting from the distance set below.</string>
+    <string name="fatigue_desc">Route mode only. Pace decays naturally starting from the distance set below. Decay is a fixed amount per kilometer (Weak +4 s / Strong +10 s); the pace-variation amplitude is automatically reduced so the slowdown stays visible.</string>
     <string name="fatigue_off">Off</string>
-    <string name="fatigue_weak">Weak</string>
-    <string name="fatigue_strong">Strong</string>
+    <string name="fatigue_weak">Weak (+4 s/km)</string>
+    <string name="fatigue_strong">Strong (+10 s/km)</string>
     <string name="first_km_title">First kilometer boost</string>
     <string name="first_km_desc">Route mode only. Start slightly faster, then settle into the target pace.</string>
     <string name="fatigue_start_title">Slow down after</string>
@@ -696,4 +696,14 @@ Error details: %s</string>
     <string name="trajectory_close_loop_title">Close the loop automatically</string>
     <string name="trajectory_close_loop_desc">When the end point is within 15 m of the start point, connect them so the route loops instead of doubling back.</string>
     <string name="trajectory_locating_origin">Locating a precise start point...</string>
+    <!-- Dark mode (issue #5) -->
+    <string name="theme_mode_title">Dark mode</string>
+    <string name="theme_mode_desc">Choose the app palette; lock to light if the dark map is hard to read</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_system_desc">Switch together with the system light/dark setting</string>
+    <string name="theme_mode_light">Always light</string>
+    <string name="theme_mode_light_desc">Keep the UI and map light regardless of the system setting</string>
+    <string name="theme_mode_dark">Always dark</string>
+    <string name="theme_mode_dark_desc">Keep the UI and map dark regardless of the system setting</string>
+    <string name="theme_mode_note">This only changes the palette and map style inside this app. It does not modify system settings or affect other apps.</string>
 </resources>

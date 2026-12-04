@@ -28,6 +28,7 @@ import com.vincenthzr.locationspoofer.ui.screen.InitializingScreen
 import com.vincenthzr.locationspoofer.ui.screen.LanguageSelectionScreen
 import com.vincenthzr.locationspoofer.ui.theme.AppColorSchemeDark
 import com.vincenthzr.locationspoofer.ui.theme.AppColorSchemeLight
+import com.vincenthzr.locationspoofer.utils.AppThemeMode
 import com.vincenthzr.locationspoofer.utils.LocaleUtils
 import com.vincenthzr.locationspoofer.viewmodel.MainViewModel
 import com.vincenthzr.locationspoofer.viewmodel.getSavedLanguage
@@ -47,6 +48,26 @@ class MainActivity : ComponentActivity() {
             newBase
         }
         super.attachBaseContext(context)
+    }
+
+    /**
+     * 让 Activity 自身的 resources 也带上深浅色偏好，避免冷启动首帧先按系统配色画一帧再切换。
+     *
+     * 真正的运行时切换靠 `setContent` 里派生 Configuration 完成（不重建 Activity），
+     * 这里只负责「第一次画出来就是对的颜色」。仅覆写 `uiMode`，
+     * 不动语言/方向/密度，避免跟 [attachBaseContext] 里的 Locale 包装互相干扰。
+     */
+    override fun applyOverrideConfiguration(overrideConfiguration: android.content.res.Configuration) {
+        super.applyOverrideConfiguration(overrideConfiguration)
+        val night = AppThemeMode.uiModeNight(getSavedThemeMode())
+        if (night == 0) return
+        overrideConfiguration.uiMode =
+            (overrideConfiguration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+    }
+
+    private fun getSavedThemeMode(): String {
+        val prefs = getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        return prefs.getString("theme_mode", AppThemeMode.SYSTEM) ?: AppThemeMode.SYSTEM
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,7 +93,9 @@ class MainActivity : ComponentActivity() {
                 LocalActivityResultRegistryOwner provides this@MainActivity
             ) {
                 val uiState by viewModel.uiState.collectAsState()
-                val isDark = isSystemInDarkTheme()
+                // 顶部配色只关心「是否深色」，由偏好与系统状态共同决定
+                val systemIsDark = isSystemInDarkTheme()
+                val isDark = AppThemeMode.resolveIsDark(uiState.themeMode, systemIsDark)
                 val colorScheme = if (isDark) AppColorSchemeDark else AppColorSchemeLight
                 val baseDensity = LocalDensity.current
                 val appDensity = remember(baseDensity.density, baseDensity.fontScale) {
@@ -89,7 +112,26 @@ class MainActivity : ComponentActivity() {
                         context
                     }
                 }
-                val configuration = wrappedContext.resources.configuration
+                // 关键一步：把深浅色偏好写进交给 CompositionLocalProvider 的 Configuration。
+                //
+                // isSystemInDarkTheme() 读的就是 LocalConfiguration.uiMode，UI 层 30 多处
+                // 直接调用它（含地图引擎的 isDark 入参）。在这里派生一份 uiMode 已改写的
+                // Configuration，那些调用点无需改动就全部跟着变，且切换档位时不会触发
+                // Activity.recreate()，滚动位置、地图状态、正在进行的模拟都不受影响。
+                //
+                // 只在偏好为 system 时保持原样，交回系统原生行为。
+                val configuration = remember(wrappedContext, uiState.themeMode) {
+                    val base = wrappedContext.resources.configuration
+                    val night = AppThemeMode.uiModeNight(uiState.themeMode)
+                    if (night == 0) {
+                        base
+                    } else {
+                        android.content.res.Configuration(base).apply {
+                            uiMode = (uiMode and
+                                android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+                        }
+                    }
+                }
 
                 CompositionLocalProvider(
                     LocalContext provides wrappedContext,
