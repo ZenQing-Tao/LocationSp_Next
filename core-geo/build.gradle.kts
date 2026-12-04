@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.jetbrains.kotlin.jvm)
 }
@@ -16,7 +18,7 @@ dependencies {
 // 加上 timeout 后超时会抛 "Timeout waiting to lock" 类异常，配合下面的
 // started 事件即可直接从日志定位到具体用例。
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
-    timeout.set(java.time.Duration.ofMinutes(3))
+    timeout.set(Duration.ofMinutes(3))
     testLogging {
         events("started", "failed", "skipped")
         showExceptions = true
