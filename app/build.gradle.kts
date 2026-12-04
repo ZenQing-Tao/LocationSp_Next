@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vincenthzr.locationspoofer"
+    namespace = "io.github.zenqingtao.groundfold"
     compileSdk = 37
 
     fun getLocalConfig(key: String): String? {
@@ -35,8 +35,8 @@ android {
         System.getenv("BAIDU_MAP_API_KEY") ?: getLocalConfig("BAIDU_MAP_API_KEY") ?: ""
 
     defaultConfig {
-        applicationId = "com.vincenthzr.locationspoofer"
-        testInstrumentationRunner = "com.vincenthzr.locationspoofer.SystemFilesInstrumentation"
+        applicationId = "io.github.zenqingtao.groundfold"
+        testInstrumentationRunner = "io.github.zenqingtao.groundfold.SystemFilesInstrumentation"
         minSdk = 26
         targetSdk = 37
         versionCode = providers.gradleProperty("APP_VERSION_CODE").get().toInt()

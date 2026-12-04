@@ -302,6 +302,42 @@
    }
   },
   {
+   "id": "landuse_pitch",
+   "type": "fill",
+   "source": "openmaptiles",
+   "source-layer": "landuse",
+   "filter": [
+    "==",
+    [
+     "get",
+     "class"
+    ],
+    "pitch"
+   ],
+   "paint": {
+    "fill-color": "rgba(38,58,40,0.75)",
+    "fill-antialias": true
+   }
+  },
+  {
+   "id": "landuse_track",
+   "type": "fill",
+   "source": "openmaptiles",
+   "source-layer": "landuse",
+   "filter": [
+    "==",
+    [
+     "get",
+     "class"
+    ],
+    "track"
+   ],
+   "paint": {
+    "fill-color": "rgba(48,44,38,0.75)",
+    "fill-antialias": true
+   }
+  },
+  {
    "id": "waterway",
    "type": "line",
    "source": "openmaptiles",

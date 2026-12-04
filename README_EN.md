@@ -1,4 +1,4 @@
-# LocationSp_Next
+# Groundfold
 
 [简体中文](./README.md) | **English**
 
@@ -14,10 +14,13 @@ Android system-level location and wireless-environment simulation framework base
 > ⚠️ **Read before use**: for study, research and testing only — on your own devices, your own apps, or environments you are explicitly authorized to test. **Any illegal use is strictly prohibited.** See the disclaimer at the end.
 
 <p align="center">
-  <img src="docs/images/app_icon.png" width="128" alt="LocationSp_Next app icon">
+  <img src="docs/images/app_icon.png" width="128" alt="Groundfold app icon">
 </p>
 <p align="center"><sub>Icon inspired by the 「缩地青符」 (Shrink-Earth Talisman).</sub></p>
 <p align="center"><strong>Stand still, travel a thousand miles.</strong></p>
+
+**Groundfold** = *ground* + *fold* — "fold the distance to where you stand", the English counterpart of the Chinese notion 缩地 ("shrinking the earth").
+The icon is inspired by the 缩地青符 (Shrink-Earth Talisman). This project uses that image strictly for **authorized, controlled location testing**.
 
 
 ---
@@ -46,7 +49,8 @@ Android system-level location and wireless-environment simulation framework base
 | Default basemap | AMap | **OSM vector tiles (MapLibre + OpenFreeMap)** — no key, no quota |
 | Default search | AMap POI | **Photon** (falls back to Nominatim), no key required; built-in services limited to 8 searches/device/day |
 | AMap / Baidu / Google | Enabled out of the box | Optional; bring your own key |
-| App name | LocationSpoofer | **LocationSp_Next** |
+| App name | LocationSpoofer | **Groundfold** |
+| Package name | `com.vincenthzr.locationspoofer` | `io.github.zenqingtao.groundfold` |
 
 ---
 
@@ -54,12 +58,23 @@ Android system-level location and wireless-environment simulation framework base
 
 | Variant | Scope |
 | --- | --- |
-| `LocationSp_Next-scoped-<abi>.apk` | Applies only to apps selected in the LSPosed scope |
-| `LocationSp_Next-global-<abi>.apk` | Hooks system services; applies device-wide |
+| `Groundfold-scoped-<abi>.apk` | Applies only to apps selected in the LSPosed scope |
+| `Groundfold-global-<abi>.apk` | Hooks system services; applies device-wide |
 
 Enable the module in LSPosed and restart the target app (some devices require a reboot).
 
 > Debug builds may use a different signing key each time, so they **cannot be installed over an existing build** — uninstall first. Uninstalling clears local data.
+
+> **Renaming note (from 3.3.0)**
+> Starting with **3.3.0**, the project is renamed from `LocationSp_Next` to **Groundfold**, and the package name changes from `com.vincenthzr.locationspoofer` to `io.github.zenqingtao.groundfold`.
+>
+> Because Android identifies apps by package name, the old and new builds are treated as **two entirely separate apps**:
+> - **You cannot upgrade in place** — uninstall the old version first;
+> - Uninstalling **erases all local data** (saved places, tracks, routes, settings, keys);
+> - You must **re-enable the module and re-select its scope in LSPosed**;
+> - Export files (JSON) from the old version **can be imported directly** into the new one — the data format remains backward compatible.
+>
+> It is recommended to export a data package with the old version before uninstalling.
 
 ---
 

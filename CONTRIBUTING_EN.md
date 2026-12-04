@@ -35,7 +35,7 @@ This project and everyone participating in it is governed by the [LocationSpoofe
 ### Reporting Bugs
 
 Before creating a bug report, please:
-* Check the [existing Issues](https://github.com/ZenQing-Tao/LocationSp_Next/issues) to ensure the problem hasn't already been reported.
+* Check the [existing Issues](https://github.com/ZenQing-Tao/Groundfold/issues) to ensure the problem hasn't already been reported.
 * Ensure you are running a supported environment (**Android 8.0+**, **KernelSU / APatch / Magisk**, **LSPosed API 101+**).
 
 When filing a bug report via the **Bug Report Template**, please provide:
@@ -79,7 +79,7 @@ Feature requests are welcome! When opening an issue via the **Feature Request Te
 ### Building
 ```bash
 # Clone the repository
-git clone https://github.com/ZenQing-Tao/LocationSp_Next.git
+git clone https://github.com/ZenQing-Tao/Groundfold.git
 
 # Open directory
 cd LocationSpoofer
@@ -113,7 +113,7 @@ Before adding new code, decide which module it belongs in: pure business logic/p
 * **Dependency Injection**: Koin, split per module into `coreDataModule` (`core-data`), `serviceModule` (`service`), and `viewModelModule` (`app-ui`), aggregated by `appModules` (a `List<Module>`) in the `app` module and started via `startKoin` in `LocationApp.onCreate()`. Add new injectable types to the matching module's `di/XxxModule.kt` — don't bypass DI with a manual `new`.
 * **Database**: Room Database (in `core-data`) with spatial index optimizations.
 * **Xposed Hook Layer**:
-  * Lives in the `xposed` module's `com.vincenthzr.locationspoofer.xposed` package, entry class `LocationHooker`; concrete hooks are split by category across `hooks/` (location/GNSS/map SDKs/steps/anti-detection) and `hooks/network/` (Wi-Fi/cell/Bluetooth/connectivity) — file new hooks into the matching existing subpackage rather than piling them into the `xposed` root package or `LocationHooker.kt`.
+  * Lives in the `xposed` module's `io.github.zenqingtao.groundfold.xposed` package, entry class `LocationHooker`; concrete hooks are split by category across `hooks/` (location/GNSS/map SDKs/steps/anti-detection) and `hooks/network/` (Wi-Fi/cell/Bluetooth/connectivity) — file new hooks into the matching existing subpackage rather than piling them into the `xposed` root package or `LocationHooker.kt`.
   * Adheres to **LSPosed API 101+ / libxposed (Service mode)** specifications.
   * Hook calls only read the memory configuration cache. Framework notifications, remote file reads, and JSON decoding belong in the configuration receiver; motion delivery and service discovery use a separate timer.
   * Both variants use libxposed remote preferences/files for complete snapshots. Finish immutable large-payload files before publishing their pointers. Retain the latest desired state for retries and reconnection. Do not reintroduce public config files, IPC in hook calls, or custom SELinux grants.

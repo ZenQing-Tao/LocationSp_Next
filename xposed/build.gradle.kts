@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vincenthzr.locationspoofer.xposed"
+    namespace = "io.github.zenqingtao.groundfold.xposed"
     compileSdk = 37
 
     defaultConfig {

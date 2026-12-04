@@ -30,6 +30,19 @@ NOTICE —— 修改声明与来源说明
   * 应用显示名称统一为 LocationSp_Next；版本号体系调整为 3.1.0（versionCode 31000）。
   * 构建产物命名调整为 LocationSp_Next-<scheme>-<abi>.apk。
 
+2026-12-04（3.3.0）
+  * 项目更名为 Groundfold（原 LocationSp_Next），包名由
+    com.vincenthzr.locationspoofer 改为 io.github.zenqingtao.groundfold。
+    更名动机为与上游项目在名称与包名上做明确区分；上游版权署名、
+    LICENSE 与 NOTICE 均完整保留，未做任何删减。
+  * 因包名变更，新旧版本在 Android 中视为两个独立应用，无法覆盖升级，
+    卸载旧版会清除本地数据；导出文件格式保持向下兼容。
+  * 深色底图改用仓库内置定制样式（res/raw/map_style_dark_ofm.json），
+    用于补回 OpenFreeMap 官方 dark 样式缺失的 poi / park / landuse_pitch /
+    landuse_track 图层，并调整路网与文字对比度。该样式仍使用
+    OpenFreeMap 的 sprite 与 glyphs 资源，其署名要求不变。
+  * 构建产物命名调整为 Groundfold-<scheme>-<abi>.apk。
+
 ------------------------------------------------------------------
 分发时的义务提醒（给二次分发者）
 ------------------------------------------------------------------
@@ -58,3 +71,89 @@ NOTICE —— 修改声明与来源说明
 
 Copyright © 2026 SuseOAA（原始作品）
 修改部分 Copyright © 2026 ZenQing-Tao
+
+
+==================================================================
+NOTICE — Modification Record and Provenance (English)
+==================================================================
+
+This repository is an **unofficial fork** of the project below and is not a
+release of the upstream author:
+
+  Original project: LocationSpoofer
+  Upstream maintainer: GitHub @HuangZhuoRui
+  Copyright holder (upstream LICENSE): SuseOAA
+  Upstream repository: https://github.com/HuangZhuoRui/LocationSpoofer
+                       (archived 2026-10-18; source removed)
+  Original license: GNU General Public License v3.0
+
+This fork has been maintained by ZenQing-Tao since 2026-10-22.
+The upstream copyright notices, LICENSE file and acknowledgements are retained
+in full.
+
+------------------------------------------------------------------
+Modification record (GPLv3 §5(a))
+------------------------------------------------------------------
+
+2026-10-22
+  * Removed third-party map keys (AMap / Baidu) and the Baidu custom style ID
+    baked into AndroidManifest; credentials are now injected at build time from
+    local.yml or environment variables. No credentials are bundled.
+  * Added an OSM (MapLibre) map engine as the key-free default basemap.
+    Map data © OpenStreetMap contributors (ODbL); default tiles and styles by
+    OpenFreeMap; satellite imagery by Esri World Imagery. Attribution required.
+  * Added Nominatim place search as the key-free default search implementation.
+  * AMap / Baidu / Google engines are now optional and require user-supplied keys.
+  * App display name set to LocationSp_Next; versioning moved to 3.1.0 (code 31000).
+  * Artifact naming set to LocationSp_Next-<scheme>-<abi>.apk.
+
+2026-12-04 (3.3.0)
+  * Project renamed to Groundfold (formerly LocationSp_Next); package name
+    changed from com.vincenthzr.locationspoofer to io.github.zenqingtao.groundfold.
+    Rationale: to clearly distinguish this fork from the upstream project by name
+    and package. Upstream copyright attribution, LICENSE and NOTICE are fully
+    retained and unmodified.
+  * Because of the package change, Android treats old and new builds as two
+    separate apps: in-place upgrade is not possible and uninstalling the old
+    build erases local data. Export files remain backward compatible.
+  * Dark basemap now uses an in-repo custom style (res/raw/map_style_dark_ofm.json)
+    that restores the poi / park / landuse_pitch / landuse_track layers missing
+    from the official OpenFreeMap dark style, and improves road/label contrast.
+    It still consumes OpenFreeMap sprites and glyphs, so their attribution
+    requirements are unchanged.
+  * Artifact naming changed to Groundfold-<scheme>-<abi>.apk.
+
+------------------------------------------------------------------
+Redistribution obligations
+------------------------------------------------------------------
+1. When distributing binaries (APKs), you must also provide the complete
+   corresponding source code, or a clear means of obtaining it.
+2. Do not remove this NOTICE, the LICENSE, or the original copyright notices.
+3. If you modify further, annotate your changes with dates per GPLv3 §5(a).
+4. This fork is not affiliated with the upstream author; do not imply endorsement.
+5. Map and geodata attribution (OpenStreetMap / OpenFreeMap / Esri, etc.)
+   must not be removed.
+
+------------------------------------------------------------------
+Disclaimer
+------------------------------------------------------------------
+This project is intended solely for location and coordinate testing on devices
+and applications you own, or in environments you are explicitly authorized to
+test, including but not limited to: coordinate conversion testing, route
+playback and app compatibility verification, wireless and sensor interface
+testing, and Android system API research.
+
+Simulated data does not represent a device's real location, real motion state,
+or real radio environment, and must not be used as proof of presence, athletic
+performance, attendance, or any other fact.
+
+Users are responsible for ensuring their use complies with applicable laws and
+third-party terms of service. The authors accept no liability for any
+consequence arising from use of this project, including faked attendance,
+forged movement records, fraud, or unauthorized interference with third-party
+services.
+
+This project is provided under GPLv3 without any warranty.
+
+Copyright © 2026 SuseOAA (original work)
+Modifications Copyright © 2026 ZenQing-Tao

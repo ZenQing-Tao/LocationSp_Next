@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LocationSpoofer"
+rootProject.name = "Groundfold"
 include(":app")
 include(":app-ui")
 include(":service")

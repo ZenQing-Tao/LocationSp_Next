@@ -1,4 +1,4 @@
-# LocationSp_Next
+# Groundfold
 
 **简体中文** | [English](./README_EN.md)
 
@@ -14,10 +14,13 @@
 > ⚠️ **使用前必读**：本项目仅供**学习、研究、交流**，以及在**自有设备、自有应用或已获得明确书面授权的环境**中做定位测试。**严禁用于任何违法用途**，详见文末「免责声明与使用限制」。
 
 <p align="center">
-  <img src="docs/images/app_icon.png" width="128" alt="LocationSp_Next 应用图标">
+  <img src="docs/images/app_icon.png" width="128" alt="Groundfold 应用图标">
 </p>
 <p align="center"><sub>图标灵感来源于「缩地青符」</sub></p>
 <p align="center"><strong>坐地不动，日行千里</strong></p>
+
+**Groundfold** = ground（地面）+ fold（折叠）——「把远方折叠到脚下」，正对应中文意象中的「缩地」。
+图标取自「缩地青符」：传说中可缩千里为咫尺的符箓。本项目只把这个意象用在**受控的定位测试**上。
 
 
 ## 目录
@@ -54,7 +57,8 @@
 | 默认底图 | 高德 | **OSM 矢量瓦片（MapLibre + OpenFreeMap）**，无需 Key、无调用配额 |
 | 默认搜索 | 高德 POI | **Photon**（兜底 Nominatim），无需 Key；内置服务每设备每日 8 次上限 |
 | 高德 / 百度 / Google | 内置即可用 | 保留为**可选引擎**，需使用者自备 Key |
-| 应用名 | LocationSpoofer | **LocationSp_Next** |
+| 应用名 | LocationSpoofer | **Groundfold** |
+| 包名 | `com.vincenthzr.locationspoofer` | `io.github.zenqingtao.groundfold` |
 
 ---
 
@@ -84,12 +88,24 @@
 
 | 变体 | 说明 |
 | --- | --- |
-| `LocationSp_Next-scoped-<abi>.apk` | 仅在 LSPosed 作用域中勾选的 App 内生效 |
-| `LocationSp_Next-global-<abi>.apk` | Hook 系统服务，对全设备生效 |
+| `Groundfold-scoped-<abi>.apk` | 仅在 LSPosed 作用域中勾选的 App 内生效 |
+| `Groundfold-global-<abi>.apk` | Hook 系统服务，对全设备生效 |
 
 安装后在 LSPosed 中启用模块，重启目标应用（部分系统需重启设备）。
 
 > 开发构建（debug 包）签名每次可能不同，**无法覆盖安装**，升级前请先卸载旧版本。卸载会清除本地数据（已保存地点、路线、root 方案配置等）。
+
+> **3.3.0 起重命名说明（重要）**
+> 自 **3.3.0** 起，项目由 `LocationSp_Next` 更名为 **Groundfold**，包名从
+> `com.vincenthzr.locationspoofer` 改为 `io.github.zenqingtao.groundfold`。
+>
+> 包名一变，Android 会把新旧两个版本视为**两个完全独立的应用**，因此：
+> - **无法覆盖升级**，必须先手动卸载旧版；
+> - 卸载会**清除全部本地数据**（已保存地点、轨迹、路线、设置、Key）；
+> - LSPosed 中的模块启用与作用域配置**需要重新勾选**；
+> - 旧版的导出文件（JSON）可在新版「导入与导出数据」中**直接导入**，数据格式保持向下兼容。
+>
+> 建议在卸载前先用旧版导出一次数据包。
 
 ---
 
@@ -170,7 +186,7 @@ CI：`.github/workflows/build-debug-apk.yml`（手动触发，产出可直接安
 ## 数据与隐私
 
 - App 在运行时会**在本机**读取环境信息：Wi-Fi 扫描结果（SSID / BSSID / RSSI）、蜂窝小区（含 5G NR）、BLE 信标、传感器与位置数据，用于让模拟的环境指纹保持自洽。
-- 这些数据**仅保存在本机**数据库（`/data/data/com.vincenthzr.locationspoofer/databases/`），**不会上传到任何服务器**；本项目没有任何自建后端。
+- 这些数据**仅保存在本机**数据库（`/data/data/io.github.zenqingtao.groundfold/databases/`），**不会上传到任何服务器**；本项目没有任何自建后端。
 - 只有在使用对应功能时才会发起网络请求：
   - 地图瓦片：OpenFreeMap（默认）/ Esri（卫星）/ 你自行配置的瓦片源；
   - 地点搜索：Photon（默认）/ Nominatim（兜底），固定 User-Agent、限流 1 次/秒、每日 8 次上限；结果缓存仅存于本机；

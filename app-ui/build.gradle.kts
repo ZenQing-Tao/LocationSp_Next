@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vincenthzr.locationspoofer.ui"
+    namespace = "io.github.zenqingtao.groundfold.ui"
     compileSdk = 37
 
     defaultConfig {

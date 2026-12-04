@@ -35,7 +35,7 @@
 ### 反馈缺陷 (Bug)
 
 在提交 Issue 前，请确认：
-* 检索 [已有的 Issues](https://github.com/ZenQing-Tao/LocationSp_Next/issues) 确保问题未被重复汇报。
+* 检索 [已有的 Issues](https://github.com/ZenQing-Tao/Groundfold/issues) 确保问题未被重复汇报。
 * 确保运行在支持的基础环境中（**Android 8.0+**、**KernelSU / APatch / Magisk**、**LSPosed API 101+**）。
 
 通过 **缺陷报告模板** 提交问题时，请尽可能提供详细信息：
@@ -79,7 +79,7 @@
 ### 编译构建
 ```bash
 # 克隆仓库
-git clone https://github.com/ZenQing-Tao/LocationSp_Next.git
+git clone https://github.com/ZenQing-Tao/Groundfold.git
 
 # 进入目录
 cd LocationSpoofer
@@ -113,7 +113,7 @@ LocationSpoofer 基于 **MVVM + Clean Architecture** 构建，代码按职责拆
 * **依赖注入**：Koin。按模块拆分为 `coreDataModule`（`core-data`）、`serviceModule`（`service`）、`viewModelModule`（`app-ui`），由 `app` 模块的 `appModules`（`List<Module>`）统一聚合并在 `LocationApp.onCreate()` 中 `startKoin`。新增可注入类型时，在对应模块的 `di/XxxModule.kt` 里补充绑定，不要绕开 DI 手动 `new`。
 * **本地存储**：Room Database（SQLite，位于 `core-data`），涉及空间查询的部分需配备空间索引优化。
 * **Xposed Hook 核心层**：
-  * 位于 `xposed` 模块的 `com.vincenthzr.locationspoofer.xposed` 包，入口类 `LocationHooker`；具体 Hook 实现按类型拆分在 `hooks/`（定位/GNSS/地图 SDK/计步/反检测）与 `hooks/network/`（Wi-Fi/基站/蓝牙/连接状态）两个子包，新增 Hook 时优先归类到已有子包，而不是堆到 `xposed` 根包或 `LocationHooker.kt` 里。
+  * 位于 `xposed` 模块的 `io.github.zenqingtao.groundfold.xposed` 包，入口类 `LocationHooker`；具体 Hook 实现按类型拆分在 `hooks/`（定位/GNSS/地图 SDK/计步/反检测）与 `hooks/network/`（Wi-Fi/基站/蓝牙/连接状态）两个子包，新增 Hook 时优先归类到已有子包，而不是堆到 `xposed` 根包或 `LocationHooker.kt` 里。
   * 严格遵循 **LSPosed API 101+ / libxposed (Service 模式)** 规范。
   * Hook 调用只读 `LocationHooker` 的内存配置缓存；框架通知、远程文件读取和 JSON 解码必须在配置接收线程处理，路线派发与系统服务重试由独立定时器执行。
   * 两种变体统一使用 libxposed 远程偏好 / 远程文件传递完整配置快照；大配置先完成独立文件写入再发布指针。保留最新期望状态，发布失败与重连时重试。不要恢复公共配置文件、主线程 IPC 或自定义 SELinux 授权。
