@@ -247,7 +247,8 @@ class MotionController(
         if (s.mode != Mode.ROUTE) return
         val now = clock()
         val traveled = traveledAt(now)
-        val pos = routePath.positionAt(traveled, stopAtDestination)
+        val speed = paceProfile().speedAt(paceProfile().elapsedAt(traveled))
+        val pos = routePath.positionAt(traveled, stopAtDestination, speed)
         pauseDistance = traveled
         pausePoint = LatLng(pos.lat, pos.lng)
         joyIntensity = 0f
@@ -391,9 +392,10 @@ class MotionController(
                 val routePath = path ?: return
                 val profile = paceProfile()
                 val traveled = traveledAt(now)
-                val pos = routePath.positionAt(traveled, stopAtDestination)
-                val speed = if (pos.arrived) 0.0 else profile.speedAt(profile.elapsedAt(traveled))
-                _state.update { it.copy(lat = pos.lat, lng = pos.lng, bearing = pos.bearing, speedMs = speed) }
+        val speed = paceProfile().speedAt(paceProfile().elapsedAt(traveled))
+        val pos = routePath.positionAt(traveled, stopAtDestination, speed)
+                val finalSpeed = if (pos.arrived) 0.0 else speed
+                _state.update { it.copy(lat = pos.lat, lng = pos.lng, bearing = pos.bearing, speedMs = finalSpeed) }
             }
 
             s.returning -> {

@@ -82,8 +82,12 @@ object RouteEngine {
         val offset = config.optDouble("route_distance_offset", 0.0).coerceAtLeast(0.0)
         val traveled = profile.distanceAfter(offset, elapsedSec)
 
-        val pos = path.positionAt(traveled, config.optBoolean("stop_at_destination", false))
-        val currentSpeed = if (pos.arrived) 0f else profile.speedAt(profile.elapsedAt(traveled)).toFloat()
+        val stopAtDest = config.optBoolean("stop_at_destination", false)
+        // 速度必须先算：positionAt 的折返平滑窗口按速度自适应；
+        // App 端 tick() 用同一公式算 speed，因此两端传入值一致、结果逐位相同。
+        val speedAtPoint = profile.speedAt(profile.elapsedAt(traveled))
+        val pos = path.positionAt(traveled, stopAtDest, speedAtPoint)
+        val currentSpeed = if (pos.arrived) 0f else speedAtPoint.toFloat()
         return SpoofedMotion(pos.lat, pos.lng, pos.bearing, currentSpeed)
     }
 
