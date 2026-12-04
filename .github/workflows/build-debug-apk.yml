@@ -27,10 +27,14 @@ permissions:
 
 # 产物命名：LocationSp_Next-{scheme}-{abi}.apk
 # 因为开了 ABI 拆分 + scoped/global 两个变体，一次构建最多产出 4 个 APK，后缀不能省。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
