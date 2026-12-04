@@ -3,7 +3,7 @@
 package com.vincenthzr.locationspoofer.ui.components.map
 
 import android.content.Context
-import com.vincenthzr.locationspoofer.R
+import com.vincenthzr.locationspoofer.ui.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
