@@ -92,6 +92,13 @@ data class AppState(
     val awaitingTrajectoryOrigin: Boolean = false,
     /** 录制中的实时统计 */
     val trajectoryStats: TrajectoryStats = TrajectoryStats(),
+    /**
+     * 当前已录制的轨迹是否已可闭环（终点距起点在阈值内）。
+     *
+     * 仅用于在录制界面给出实时提示，不参与任何保存逻辑；
+     * 真正的闭环判定仍由 [TrajectoryGeometry.closeLoopIfNear] 在保存时执行。
+     */
+    val trajectoryLoopReady: Boolean = false,
     /** 已保存的轨迹列表 */
     val savedTrajectories: List<TrajectoryListItem> = emptyList(),
     /** 录制结束、等待命名保存的轨迹点（非空即弹出命名框） */

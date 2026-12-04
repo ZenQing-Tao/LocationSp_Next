@@ -211,6 +211,13 @@ internal fun MainViewModel.pollRecordingStats() {
                 }
                 val dur = if (pts.isEmpty()) 0.0 else pts.last().tOffsetSec
                 val awaiting = TrajectoryRecordService.awaitingOrigin
+                // 是否已可闭环：终点距起点在阈值内。与保存时的判定同一常量、同一函数语义，
+                // 保证「界面提示已可闭环」与「存下来确实是闭环」不会出现不一致。
+                // 至少 3 个点才提示，避免刚开始录制（首尾天然重合）就误报。
+                val loopReady = pts.size >= 3 && GeoMath.distance(
+                    CoordinateUtils.LatLng(pts.first().lat, pts.first().lng),
+                    CoordinateUtils.LatLng(pts.last().lat, pts.last().lng)
+                ) <= TrajectoryGeometry.DEFAULT_CLOSE_THRESHOLD_M
                 _uiState.update {
                     it.copy(
                         trajectoryStats = TrajectoryStats(
@@ -218,7 +225,8 @@ internal fun MainViewModel.pollRecordingStats() {
                             distanceM = dist,
                             durationSec = dur
                         ),
-                        awaitingTrajectoryOrigin = awaiting
+                        awaitingTrajectoryOrigin = awaiting,
+                        trajectoryLoopReady = loopReady
                     )
                 }
             }

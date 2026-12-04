@@ -54,6 +54,27 @@ internal fun MainViewModel.finishSelectingPoints() {
     _uiState.update { it.copy(routePlanStage = RoutePlanStage.READY) }
 }
 
+/**
+ * 回到选点界面，但**保留已有路点**。
+ *
+ * 与 [restartSelectingPoints] 的区别：
+ * - restartSelectingPoints()：清空所有路点，从零开始（真正的“重选”）；
+ * - backToSelectingPoints()：路点原样保留，仅把状态从 READY 退回 SELECTING，
+ *   用户可以继续加点、撤销最后一点，或再次“结束选点”。
+ *
+ * 这是 3.2.3 对“重选”按钮的语义修正：用户点它通常是想改一两个点，
+ * 而不是把辛苦点出来的整条路线全部丢掉。
+ */
+internal fun MainViewModel.backToSelectingPoints() {
+    _uiState.update { state ->
+        if (state.routePoints.isEmpty()) {
+            // 没有路点时退回 SELECTING 没有意义，保持原状
+            state
+        } else {
+            state.copy(routePlanStage = RoutePlanStage.SELECTING)
+        }
+    }
+}
 /** 重新选点：清空路点，回到 SELECTING */
 
 internal fun MainViewModel.restartSelectingPoints() {

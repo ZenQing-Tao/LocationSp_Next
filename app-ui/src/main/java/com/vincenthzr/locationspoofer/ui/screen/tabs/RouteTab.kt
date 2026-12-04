@@ -65,6 +65,7 @@ import com.vincenthzr.locationspoofer.viewmodel.fetchCurrentLocation
 import com.vincenthzr.locationspoofer.viewmodel.finishSelectingPoints
 import com.vincenthzr.locationspoofer.viewmodel.isDomesticEnvironment
 import com.vincenthzr.locationspoofer.viewmodel.performLocalSearch
+import com.vincenthzr.locationspoofer.viewmodel.backToSelectingPoints
 import com.vincenthzr.locationspoofer.viewmodel.restartSelectingPoints
 import com.vincenthzr.locationspoofer.viewmodel.setCustomSpeedMs
 import com.vincenthzr.locationspoofer.viewmodel.setEnableStepSimulation
@@ -487,8 +488,9 @@ fun RouteTab(
                     onFinishSelecting = {
                         viewModel.finishSelectingPoints()
                     },
-                    onRestartSelecting = {
-                        viewModel.restartSelectingPoints()
+                    onBackToSelecting = {
+                        // 3.2.3：只退回选点界面，保留已有路点（不再是清空重选）
+                        viewModel.backToSelectingPoints()
                     },
                     onSaveRoute = { showSaveRouteDialog = true },
                     onStartPlanning = { viewModel.prepareRouteSimulationOptions { showConfigDialog = true } },

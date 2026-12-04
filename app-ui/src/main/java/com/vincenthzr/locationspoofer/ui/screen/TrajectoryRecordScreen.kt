@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Stop
@@ -343,6 +344,55 @@ fun TrajectoryRecordScreen(
                     fontSize = 11.5.sp,
                     lineHeight = 16.sp
                 )
+
+            // 3.2.3：录制中实时提示“已可闭环”。
+            // 仅在正在录制、且终点已回到起点 15 米内时显示；开关关闭时不提示，
+            // 因为此时闭环不会生效，提示反而会误导。
+            if (recording && uiState.autoCloseTrajectoryLoop && uiState.trajectoryLoopReady) {
+                MiuixCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 18.dp,
+                    insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .background(
+                                    AccentGreen.copy(alpha = 0.16f),
+                                    RoundedCornerShape(9.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = AccentGreen,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.trajectory_loop_ready),
+                                fontSize = 13.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = AccentGreen
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.trajectory_close_loop_desc),
+                                fontSize = 11.sp,
+                                color = AppColors.textSecondary(isDark),
+                                lineHeight = 15.sp
+                            )
+                        }
+                    }
+                }
+            }
 
             // 新增：录制前的选项（起终点相近时自动闭合）
             MiuixCard(

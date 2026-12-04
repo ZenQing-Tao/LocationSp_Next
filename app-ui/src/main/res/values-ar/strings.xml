@@ -206,6 +206,7 @@
     <string name="loaded_route">تم تحميل المسار "%s"</string>
     <string name="add_start_point">إضافة نقطة البداية</string>
     <string name="add_nth_point">إضافة النقطة %d</string>
+    <string name="route_back_to_selecting">تراجع</string>
     <string name="reselect">إعادة الاختيار</string>
     <string name="bookmark">حفظ</string>
     <string name="joystick_controlling_active">التحكم عبر عصا التحكم</string>
@@ -505,6 +506,7 @@
     <string name="trajectory_saved_to_route_library">تم حفظ المسار في مكتبة المسارات</string>
     <string name="trajectory_go_to_library">فتح مكتبة المسارات</string>
     <string name="trajectory_not_saved">عدم الحفظ</string>
+    <string name="trajectory_loop_ready">الحلقة جاهزة للإغلاق</string>
     <string name="trajectory_close_loop_title">إغلاق الحلقة تلقائياً</string>
     <string name="trajectory_close_loop_desc">إذا كانت نقطة النهاية ضمن 15 متراً من نقطة البداية، يتم ربطهما لتصبح المسار حلقة مغلقة بدلاً من العودة بالطريق نفسه.</string>
     <string name="trajectory_locating_origin">جاري تحديد نقطة بداءة دقيقة...</string>

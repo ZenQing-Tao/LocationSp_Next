@@ -342,6 +342,7 @@
     <string name="loaded_route">Loaded route "%s"</string>
     <string name="add_start_point">Add Start Point</string>
     <string name="add_nth_point">Add Point %d</string>
+    <string name="route_back_to_selecting">Back to picking points</string>
     <string name="reselect">Reselect</string>
     <string name="bookmark">Save</string>
     <string name="joystick_controlling_active">Joystick Controlling</string>
@@ -693,6 +694,7 @@ Error details: %s</string>
     <string name="trajectory_saved_to_route_library">Trajectory saved to the route library</string>
     <string name="trajectory_go_to_library">Open route library</string>
     <string name="trajectory_not_saved">Not saved</string>
+    <string name="trajectory_loop_ready">Loop closed — end point is near the start</string>
     <string name="trajectory_close_loop_title">Close the loop automatically</string>
     <string name="trajectory_close_loop_desc">When the end point is within 15 m of the start point, connect them so the route loops instead of doubling back.</string>
     <string name="trajectory_locating_origin">Locating a precise start point...</string>
