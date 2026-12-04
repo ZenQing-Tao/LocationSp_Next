@@ -10,9 +10,14 @@ on:
 permissions:
   contents: write # 允许 GITHUB_TOKEN 创建 Release 和 Tag
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
