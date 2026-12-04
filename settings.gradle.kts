@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Groundfold"
+rootProject.name = "Nearfold"
 include(":app")
 include(":app-ui")
 include(":service")

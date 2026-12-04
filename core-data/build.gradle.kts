@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.zenqingtao.groundfold.data"
+    namespace = "io.github.zenqingtao.nearfold.data"
     compileSdk = 37
 
     defaultConfig {

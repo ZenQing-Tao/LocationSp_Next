@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.zenqingtao.groundfold"
+    namespace = "io.github.zenqingtao.nearfold"
     compileSdk = 37
 
     fun getLocalConfig(key: String): String? {
@@ -35,8 +35,8 @@ android {
         System.getenv("BAIDU_MAP_API_KEY") ?: getLocalConfig("BAIDU_MAP_API_KEY") ?: ""
 
     defaultConfig {
-        applicationId = "io.github.zenqingtao.groundfold"
-        testInstrumentationRunner = "io.github.zenqingtao.groundfold.SystemFilesInstrumentation"
+        applicationId = "io.github.zenqingtao.nearfold"
+        testInstrumentationRunner = "io.github.zenqingtao.nearfold.SystemFilesInstrumentation"
         minSdk = 26
         targetSdk = 37
         versionCode = providers.gradleProperty("APP_VERSION_CODE").get().toInt()

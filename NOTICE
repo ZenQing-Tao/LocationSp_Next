@@ -31,8 +31,8 @@ NOTICE —— 修改声明与来源说明
   * 构建产物命名调整为 LocationSp_Next-<scheme>-<abi>.apk。
 
 2026-12-04（3.3.0）
-  * 项目更名为 Groundfold（原 LocationSp_Next），包名由
-    com.vincenthzr.locationspoofer 改为 io.github.zenqingtao.groundfold。
+  * 项目更名为 Nearfold（原 LocationSp_Next），包名由
+    com.vincenthzr.locationspoofer 改为 io.github.zenqingtao.nearfold。
     更名动机为与上游项目在名称与包名上做明确区分；上游版权署名、
     LICENSE 与 NOTICE 均完整保留，未做任何删减。
   * 因包名变更，新旧版本在 Android 中视为两个独立应用，无法覆盖升级，
@@ -41,7 +41,7 @@ NOTICE —— 修改声明与来源说明
     用于补回 OpenFreeMap 官方 dark 样式缺失的 poi / park / landuse_pitch /
     landuse_track 图层，并调整路网与文字对比度。该样式仍使用
     OpenFreeMap 的 sprite 与 glyphs 资源，其署名要求不变。
-  * 构建产物命名调整为 Groundfold-<scheme>-<abi>.apk。
+  * 构建产物命名调整为 Nearfold-<scheme>-<abi>.apk。
 
 ------------------------------------------------------------------
 分发时的义务提醒（给二次分发者）
@@ -108,8 +108,8 @@ Modification record (GPLv3 §5(a))
   * Artifact naming set to LocationSp_Next-<scheme>-<abi>.apk.
 
 2026-12-04 (3.3.0)
-  * Project renamed to Groundfold (formerly LocationSp_Next); package name
-    changed from com.vincenthzr.locationspoofer to io.github.zenqingtao.groundfold.
+  * Project renamed to Nearfold (formerly LocationSp_Next); package name
+    changed from com.vincenthzr.locationspoofer to io.github.zenqingtao.nearfold.
     Rationale: to clearly distinguish this fork from the upstream project by name
     and package. Upstream copyright attribution, LICENSE and NOTICE are fully
     retained and unmodified.
@@ -121,7 +121,7 @@ Modification record (GPLv3 §5(a))
     from the official OpenFreeMap dark style, and improves road/label contrast.
     It still consumes OpenFreeMap sprites and glyphs, so their attribution
     requirements are unchanged.
-  * Artifact naming changed to Groundfold-<scheme>-<abi>.apk.
+  * Artifact naming changed to Nearfold-<scheme>-<abi>.apk.
 
 ------------------------------------------------------------------
 Redistribution obligations

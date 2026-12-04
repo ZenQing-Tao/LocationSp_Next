@@ -1,4 +1,4 @@
-# Groundfold
+# Nearfold
 
 [简体中文](./README.md) | **English**
 
@@ -14,12 +14,12 @@ Android system-level location and wireless-environment simulation framework base
 > ⚠️ **Read before use**: for study, research and testing only — on your own devices, your own apps, or environments you are explicitly authorized to test. **Any illegal use is strictly prohibited.** See the disclaimer at the end.
 
 <p align="center">
-  <img src="docs/images/app_icon.png" width="128" alt="Groundfold app icon">
+  <img src="docs/images/app_icon.png" width="128" alt="Nearfold app icon">
 </p>
 <p align="center"><sub>Icon inspired by the 「缩地青符」 (Shrink-Earth Talisman).</sub></p>
 <p align="center"><strong>Stand still, travel a thousand miles.</strong></p>
 
-**Groundfold** = *ground* + *fold* — "fold the distance to where you stand", the English counterpart of the Chinese notion 缩地 ("shrinking the earth").
+**Nearfold** = *near* + *fold* — "fold what is far into what is near", the English rendering of the Chinese notion 缩地 ("shrinking the earth", rendered here as 近地折叠).
 The icon is inspired by the 缩地青符 (Shrink-Earth Talisman). This project uses that image strictly for **authorized, controlled location testing**.
 
 
@@ -49,8 +49,8 @@ The icon is inspired by the 缩地青符 (Shrink-Earth Talisman). This project u
 | Default basemap | AMap | **OSM vector tiles (MapLibre + OpenFreeMap)** — no key, no quota |
 | Default search | AMap POI | **Photon** (falls back to Nominatim), no key required; built-in services limited to 8 searches/device/day |
 | AMap / Baidu / Google | Enabled out of the box | Optional; bring your own key |
-| App name | LocationSpoofer | **Groundfold** |
-| Package name | `com.vincenthzr.locationspoofer` | `io.github.zenqingtao.groundfold` |
+| App name | LocationSpoofer | **Nearfold** |
+| Package name | `com.vincenthzr.locationspoofer` | `io.github.zenqingtao.nearfold` |
 
 ---
 
@@ -58,15 +58,15 @@ The icon is inspired by the 缩地青符 (Shrink-Earth Talisman). This project u
 
 | Variant | Scope |
 | --- | --- |
-| `Groundfold-scoped-<abi>.apk` | Applies only to apps selected in the LSPosed scope |
-| `Groundfold-global-<abi>.apk` | Hooks system services; applies device-wide |
+| `Nearfold-scoped-<abi>.apk` | Applies only to apps selected in the LSPosed scope |
+| `Nearfold-global-<abi>.apk` | Hooks system services; applies device-wide |
 
 Enable the module in LSPosed and restart the target app (some devices require a reboot).
 
 > Debug builds may use a different signing key each time, so they **cannot be installed over an existing build** — uninstall first. Uninstalling clears local data.
 
 > **Renaming note (from 3.3.0)**
-> Starting with **3.3.0**, the project is renamed from `LocationSp_Next` to **Groundfold**, and the package name changes from `com.vincenthzr.locationspoofer` to `io.github.zenqingtao.groundfold`.
+> Starting with **3.3.0**, the project is renamed from `LocationSp_Next` to **Nearfold**, and the package name changes from `com.vincenthzr.locationspoofer` to `io.github.zenqingtao.nearfold`.
 >
 > Because Android identifies apps by package name, the old and new builds are treated as **two entirely separate apps**:
 > - **You cannot upgrade in place** — uninstall the old version first;

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.zenqingtao.groundfold.xposed"
+    namespace = "io.github.zenqingtao.nearfold.xposed"
     compileSdk = 37
 
     defaultConfig {
