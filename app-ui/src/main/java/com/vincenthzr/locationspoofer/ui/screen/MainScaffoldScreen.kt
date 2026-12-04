@@ -67,6 +67,7 @@ enum class MainSubScreen {
     ManageData,
     Update,
     LanguageSettings,
+    ThemeSettings,
     MapEngineSettings,
     SignatureAuth,
     RootDiagnostics,
@@ -333,6 +334,7 @@ fun MainScaffoldScreen(
                             tabBarHeight = paddingValues.calculateBottomPadding(),
                             onNavigateToUpdate = { currentSubScreen = MainSubScreen.Update },
                             onNavigateToLanguage = { currentSubScreen = MainSubScreen.LanguageSettings },
+                            onNavigateToTheme = { currentSubScreen = MainSubScreen.ThemeSettings },
                             onNavigateToMapEngine = { currentSubScreen = MainSubScreen.MapEngineSettings },
                             onNavigateToSignatureAuth = { currentSubScreen = MainSubScreen.SignatureAuth },
                             onNavigateToRootDiagnostics = { currentSubScreen = MainSubScreen.RootDiagnostics },
@@ -393,6 +395,12 @@ fun MainScaffoldScreen(
                     )
 
                     MainSubScreen.LanguageSettings -> com.vincenthzr.locationspoofer.ui.screen.settings.LanguageSettingsScreen(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                        isDark = isDark,
+                        onClose = { currentSubScreen = MainSubScreen.None }
+                    )
+                    MainSubScreen.ThemeSettings -> com.vincenthzr.locationspoofer.ui.screen.settings.ThemeSettingsScreen(
                         viewModel = viewModel,
                         uiState = uiState,
                         isDark = isDark,
