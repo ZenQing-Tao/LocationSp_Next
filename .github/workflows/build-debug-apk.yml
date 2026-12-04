@@ -317,6 +317,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: debug-build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
           name: LocationSp_Next Debug 构建 ${{ github.run_number }}
           # 预发布：在 Releases 页面会标记为 Pre-release，不会被当成正式版本
           prerelease: true
