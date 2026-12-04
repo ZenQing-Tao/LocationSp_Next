@@ -12,15 +12,23 @@ class TrajectoryGeometryTest {
 
     private val start = LatLng(30.0, 120.0)
 
-    private fun p(offsetMeters: Double, t: Double): TrajectoryPoint {
-        val q = GeoMath.destination(start, 0.0, offsetMeters)
+    /** 沿 [bearingDeg] 方向走到离起点 [offsetMeters] 米处。 */
+    private fun p(offsetMeters: Double, t: Double, bearingDeg: Double = 0.0): TrajectoryPoint {
+        val q = GeoMath.destination(start, bearingDeg, offsetMeters)
         return TrajectoryPoint(q.lat, q.lng, t)
     }
 
     @Test
     fun `closeLoop adds the start point when end is near start`() {
-        // 走 100m 后回到起点附近（5m）
-        val pts = listOf(p(0.0, 0.0), p(50.0, 10.0), p(100.0, 20.0), p(105.0, 30.0))
+        // 逆时针绕一圈：北 100m → 西 100m → 回原点附近 5m 处，首尾距 5m < 15m。
+        // 旧版四个点全在 bearing 0 度的直线上，首尾相距 105m，根本没构成闭环，
+        // 断言却要求"被闭合"，属于测试自己造错了数据。
+        val pts = listOf(
+            p(0.0, 0.0),             // 起点
+            p(100.0, 10.0),          // 正北 100m
+            p(100.0, 20.0, 270.0),   // 再往西 100m
+            p(5.0, 30.0, 270.0)      // 往西折回，离起点 5m
+        )
         val closed = TrajectoryGeometry.closeLoopIfNear(pts, thresholdM = 15.0)
         assertEquals(pts.size + 1, closed.size)
         assertEquals(pts.first().lat, closed.last().lat, 1e-9)
@@ -48,18 +56,22 @@ class TrajectoryGeometryTest {
     }
 
     @Test
-    fun `heading falls back to the direction between points`() {
+    fun `heading follows the direction between points`() {
         // 一直向北走：方向应为 0 度
         val pts = listOf(p(0.0, 0.0), p(10.0, 1.0), p(20.0, 2.0), p(30.0, 3.0))
-        val heading = TrajectoryGeometry.headingAt(pts, pts.size - 1, gpsBearingDeg = null)
+        val heading = TrajectoryGeometry.headingAt(pts, pts.size - 1)
         assertTrue("heading=$heading", heading < 5.0 || heading > 355.0)
     }
 
     @Test
-    fun `heading prefers gps bearing when available`() {
-        val pts = listOf(p(0.0, 0.0), p(10.0, 1.0))
-        val heading = TrajectoryGeometry.headingAt(pts, 1, gpsBearingDeg = 123.0)
-        assertEquals(123.0, heading, 1e-9)
+    fun `heading ignores the gps bearing field`() {
+        // 走路方向是正北。低速时 Location.bearing 不可靠，实现只认几何方向，
+        // 这里锁住该行为，防止日后"顺手"把 gpsBearing 接回计算而改变箭头指向。
+        val pts = listOf(p(0.0, 0.0), p(10.0, 1.0), p(20.0, 2.0))
+        val heading = TrajectoryGeometry.headingAt(pts, 2)
+        assertTrue("heading=$heading", heading < 5.0 || heading > 355.0)
+        // 签名已不接收该参数，多次调用行为恒定
+        assertEquals(heading, TrajectoryGeometry.headingAt(pts, 2), 0.0)
     }
 
     @Test

@@ -188,14 +188,27 @@ class TrajectoryTrackTest {
 
     @Test
     fun `smooth returns short tracks unchanged`() {
-        val one = listOf(TrajectoryPoint(start.lat, start.lng, 0.0))
-        assertEquals(1, TrajectoryTrack(one).smooth().size)
+        // TrajectoryTrack 的 init 要求至少两个点（单点构不成轨迹），
+        // 旧版对单点元素直接 new 会抛 IllegalArgumentException，属测试与契约不符。
         val a = GeoMath.destination(start, 0.0, 1.0)
         val two = listOf(
             TrajectoryPoint(start.lat, start.lng, 0.0),
             TrajectoryPoint(a.lat, a.lng, 1.0)
         )
         assertEquals(2, TrajectoryTrack(two).smooth().size)
+    }
+
+    @Test
+    fun `single point is rejected by the contract`() {
+        // 锁住契约：单点必须是非法输入，而不是静默地"平滑成一个点"
+        val one = listOf(TrajectoryPoint(start.lat, start.lng, 0.0))
+        var rejected = false
+        try {
+            TrajectoryTrack(one)
+        } catch (e: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue("单点轨迹应被拒绝", rejected)
     }
 
     @Test

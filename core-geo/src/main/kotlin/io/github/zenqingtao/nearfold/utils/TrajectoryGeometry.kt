@@ -51,13 +51,13 @@ object TrajectoryGeometry {
      *
      * 取法：从当前位置往前回溯最多 2 段取平均，既能抗抖动又能跟上转弯。
      *
-     * @param gpsBearingDeg 录制端传入的原始 bearing；为了兼容旧调用保留参数，
-     *   **但不参与计算**（见上面的原因）。
+     * 3.3.0 起不再接受 `gpsBearingDeg` 参数：生产端（TrajectoryRecordScreen）从来
+     * 没有传过它，全仓只有测试在用，保留一个永远被忽略的参数只会误导调用方以为
+     * "传了就会生效"。要恢复采信 GPS bearing 需同时改这里和两端的调用约定。
      */
     fun headingAt(
         points: List<TrajectoryPoint>,
-        index: Int,
-        @Suppress("UNUSED_PARAMETER") gpsBearingDeg: Double? = null
+        index: Int
     ): Double {
         if (points.size < 2) return 0.0
         val i = index.coerceIn(1, points.size - 1)
