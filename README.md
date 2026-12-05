@@ -14,7 +14,10 @@
 > ⚠️ **使用前必读**：本项目仅供**学习、研究、交流**，以及在**自有设备、自有应用或已获得明确书面授权的环境**中做定位测试。**严禁用于任何违法用途**，详见文末「免责声明与使用限制」。
 
 <p align="center">
-  <img src="docs/images/app_icon.png" width="128" alt="Nearfold 应用图标">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/app_icon_dark.png">
+    <img src="docs/images/app_icon_light.png" width="128" alt="Nearfold 应用图标">
+  </picture>
 </p>
 <p align="center"><sub>图标灵感来源于「缩地青符」</sub></p>
 <p align="center"><strong>缩地成寸，日行千里</strong></p>

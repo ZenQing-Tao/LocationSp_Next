@@ -14,7 +14,10 @@ Android system-level location and wireless-environment simulation framework base
 > ⚠️ **Read before use**: for study, research and testing only — on your own devices, your own apps, or environments you are explicitly authorized to test. **Any illegal use is strictly prohibited.** See the disclaimer at the end.
 
 <p align="center">
-  <img src="docs/images/app_icon.png" width="128" alt="Nearfold app icon">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/app_icon_dark.png">
+    <img src="docs/images/app_icon_light.png" width="128" alt="Nearfold app icon">
+  </picture>
 </p>
 <p align="center"><sub>Icon inspired by the 「缩地青符」 (Shrink-Earth Talisman).</sub></p>
 <p align="center"><strong>Shrink the earth to an inch; travel a thousand miles a day.</strong></p>
