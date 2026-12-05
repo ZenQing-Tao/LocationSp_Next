@@ -424,7 +424,6 @@ internal fun MainViewModel.selectAppIconStyle(style: String) {
     settingsRepository.setAppIconStyle(normalized)
     _uiState.update { it.copy(appIconStyle = normalized) }
 }
-fun MainViewModel.getSavedAppIconStyle(): String = settingsRepository.getAppIconStyle()
 
 fun MainViewModel.getSavedLanguage(): String = settingsRepository.getLanguage()
 

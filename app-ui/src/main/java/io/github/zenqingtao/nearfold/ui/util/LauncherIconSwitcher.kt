@@ -1,4 +1,4 @@
-package io.github.zenqingtao.nearfold.util
+package io.github.zenqingtao.nearfold.ui.util
 
 import android.content.ComponentName
 import android.content.Context

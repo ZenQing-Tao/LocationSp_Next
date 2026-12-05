@@ -38,7 +38,7 @@ import io.github.zenqingtao.nearfold.data.model.AppState
 import io.github.zenqingtao.nearfold.ui.theme.AccentBlue
 import io.github.zenqingtao.nearfold.ui.theme.AppColors
 import io.github.zenqingtao.nearfold.ui.theme.noRippleClickable
-import io.github.zenqingtao.nearfold.util.LauncherIconSwitcher
+import io.github.zenqingtao.nearfold.ui.util.LauncherIconSwitcher
 import io.github.zenqingtao.nearfold.utils.AppIconStyle
 import io.github.zenqingtao.nearfold.utils.AppThemeMode
 import io.github.zenqingtao.nearfold.viewmodel.MainViewModel

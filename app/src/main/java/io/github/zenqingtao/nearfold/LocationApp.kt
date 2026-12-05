@@ -5,7 +5,7 @@ import com.amap.api.location.AMapLocationClient
 import com.amap.api.maps.MapsInitializer
 import com.amap.api.services.core.ServiceSettings
 import io.github.zenqingtao.nearfold.di.appModules
-import io.github.zenqingtao.nearfold.util.LauncherIconSwitcher
+import io.github.zenqingtao.nearfold.ui.util.LauncherIconSwitcher
 import io.github.zenqingtao.nearfold.utils.AppIconStyle
 import io.github.zenqingtao.nearfold.utils.XposedModuleStatus
 import org.koin.android.ext.koin.androidContext
