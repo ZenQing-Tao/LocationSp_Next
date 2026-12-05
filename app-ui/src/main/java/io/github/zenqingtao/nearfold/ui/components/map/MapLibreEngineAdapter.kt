@@ -6,6 +6,7 @@ import android.content.Context
 import io.github.zenqingtao.nearfold.ui.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
@@ -589,6 +590,15 @@ private fun ensureMapLibreInitialized(context: Context) {
     runCatching { org.maplibre.android.MapLibre.getInstance(context.applicationContext) }
 }
 
+/**
+ * MapView 在样式解析完成之前的画布底色。
+ *
+ * 深色取 `map_style_dark_ofm.json` 里 background 层的同值（#0a0a0b），
+ * 这样样式加载完成后接上去看不出接缝；浅色沿用主题背景，避免浅色下反而变黑。
+ */
+private val DARK_CANVAS_COLOR = 0xFF0A0A0B.toInt()
+private val LIGHT_CANVAS_COLOR = 0xFFF6F8FA.toInt()
+
 @Composable
 fun OsmMapViewContainer(
     context: Context,
@@ -600,7 +610,20 @@ fun OsmMapViewContainer(
 ) {
     val mapView = remember {
         ensureMapLibreInitialized(context)
-        MapView(context).apply { onCreate(null) }
+        MapView(context).apply {
+            // MapView 自己没设背景色时，底层用的是视图默认的浅色。
+            // 而深色样式的 background 层（#0a0a0b）要等 setStyle 的异步解析完成才会画上去，
+            // 于是深色主题下开屏会先露出一块浅色底再被深色覆盖——观感上就是「闪一下」。
+            // 这里按当前主题先给 MapView 铺一个同色系底色，遮住样式加载的空窗期。
+            setBackgroundColor(if (isDark) DARK_CANVAS_COLOR else LIGHT_CANVAS_COLOR)
+            onCreate(null)
+        }
+    }
+
+    // remember 只执行一次，运行时切换深浅色不会重建 MapView，
+    // 所以底色要跟着 isDark 单独同步，否则切主题后空窗期会露出上一个主题的颜色。
+    LaunchedEffect(isDark) {
+        mapView.setBackgroundColor(if (isDark) DARK_CANVAS_COLOR else LIGHT_CANVAS_COLOR)
     }
 
     DisposableEffect(lifecycleOwner.lifecycle) {
