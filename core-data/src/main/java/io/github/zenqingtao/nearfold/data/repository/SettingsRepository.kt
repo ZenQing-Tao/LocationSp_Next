@@ -308,6 +308,13 @@ class SettingsRepository(private val settingsManager: SettingsManager) {
         settingsManager.lastMapLng = lng
     }
 
+    /** 上次退出时的地图层级；未记录过时返回 null */
+    fun getLastMapZoom(): Float? = settingsManager.lastMapZoom.takeIf { it > 0f }
+
+    fun setLastMapZoom(zoom: Float) {
+        if (zoom > 0f) settingsManager.lastMapZoom = zoom
+    }
+
     var satelliteCount: String
         get() = settingsManager.satelliteCount
         set(value) {

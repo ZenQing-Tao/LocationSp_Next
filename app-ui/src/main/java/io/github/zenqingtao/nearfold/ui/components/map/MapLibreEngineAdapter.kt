@@ -57,10 +57,24 @@ import org.maplibre.geojson.Polygon
  */
 class MapLibreControllerImpl(
     private val map: MapLibreMap,
-    private val context: Context
+    private val context: Context,
+    /**
+     * 首帧的明暗状态。
+     *
+     * 冷启动时 `setMapType(NORMAL)` 会应用一次样式，紧接着 `setDarkMode(isDark)`
+     * 若发现传入值与初始 `false` 不同，又会 `applyStyle()` 一次。深色主题下这就是
+     * 「同一份 `map_style_dark_ofm.json` 被 setStyle 两遍」——第二次会把刚拉到的
+     * 样式与瓦片整份丢弃重建，白白拉长首帧时间。
+     *
+     * 把初始值提前传进来后，`setMapType` 那一次就直接应用正确的深色样式，
+     * 后续 `setDarkMode` 命中「值相同」的短路分支，只补一次 `applyDarkPaint()`（栅格才需要）。
+     *
+     * 默认 `false` 保持既有调用点的行为不变。
+     */
+    initialDark: Boolean = false
 ) : AppMapController {
 
-    private var isDarkMode: Boolean = false
+    private var isDarkMode: Boolean = initialDark
     private var currentMapType: AppMapType = AppMapType.NORMAL
     private var styleApplied: Boolean = false
 
@@ -617,7 +631,9 @@ fun OsmMapViewContainer(
         factory = {
             mapView.apply {
                 getMapAsync { map ->
-                    val controller = MapLibreControllerImpl(map, context)
+                    // 把 isDark 提前交给构造函数，让 setMapType 那一次就应用正确的样式；
+                    // 否则深色下会连续 setStyle 两遍（同一个 JSON 重建两次），白拉长首帧。
+                    val controller = MapLibreControllerImpl(map, context, initialDark = isDark)
                     controller.setMapType(AppMapType.NORMAL)
                     controller.setDarkMode(isDark, context)
                     onControllerCreated(controller)

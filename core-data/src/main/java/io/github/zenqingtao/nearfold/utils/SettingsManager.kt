@@ -253,6 +253,11 @@ class SettingsManager(context: Context) {
         get() = prefs.getString("last_map_lng", "") ?: ""
         set(value) = prefs.edit().putString("last_map_lng", value).apply()
 
+    /** 上次退出时地图的缩放层级；0 表示从未记录过。 */
+    var lastMapZoom: Float
+        get() = prefs.getFloat("last_map_zoom", 0f)
+        set(value) = prefs.edit().putFloat("last_map_zoom", value).apply()
+
     var satelliteCount: String
         get() = prefs.getString("satellite_count", "10") ?: "10"
         set(value) = prefs.edit().putString("satellite_count", value).apply()

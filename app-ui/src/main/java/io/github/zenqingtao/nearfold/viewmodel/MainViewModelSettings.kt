@@ -106,9 +106,22 @@ internal fun MainViewModel.initialize() {
             _uiState.update {
                 it.copy(
                     isLSPosedActive = active,
+                    // 回调已经落地，不必再等宽限期。
+                    isFrameworkCheckPending = false,
                     hookedApps = if (active) lsposedManager.getHookedApps(context) else emptyList()
                 )
             }
+        }
+    }
+
+    // 框架连接宽限期：XposedServiceHelper 的回调由 LocationApp 在子线程注册，
+    // 时机不确定。给它一段固定窗口，窗口内即使还没收到回调，也先不判定为「模块未激活」，
+    // 避免首启时闪一下阻断页。窗口结束后无论有没有回调都要放行，
+    // 否则真没装模块的用户会被永久卡在初始化页。
+    viewModelScope.launch {
+        delay(FRAMEWORK_CHECK_GRACE_MS)
+        _uiState.update { state ->
+            if (state.isFrameworkCheckPending) state.copy(isFrameworkCheckPending = false) else state
         }
     }
 
@@ -650,6 +663,14 @@ internal fun MainViewModel.removeAppCoordinateSystem(pkg: String) {
 
 internal fun MainViewModel.getIgnoredVersion(): String = settingsRepository.getIgnoredVersion()
 
+/** 上次退出时的地图层级；未记录过时返回 null，由 InitialViewport 回落到默认层级。 */
+internal fun MainViewModel.getLastMapZoom(): Float? = settingsRepository.getLastMapZoom()
+
+/** 记住用户停留的地图层级，下次打开直接回到这里。 */
+internal fun MainViewModel.setLastMapZoom(zoom: Float) {
+    settingsRepository.setLastMapZoom(zoom)
+}
+
 internal fun MainViewModel.setIgnoredVersion(version: String) {
     settingsRepository.setIgnoredVersion(version)
 }
@@ -775,3 +796,6 @@ internal fun MainViewModel.handleSpoofingIntent(intent: SpoofingIntent) {
         is SpoofingIntent.RequestCurrentLocation -> {} // Typically requires Context, will pass to a callback instead
     }
 }
+
+/** 框架连接宽限期：见 initialize() 中的说明。 */
+private const val FRAMEWORK_CHECK_GRACE_MS = 3_000L

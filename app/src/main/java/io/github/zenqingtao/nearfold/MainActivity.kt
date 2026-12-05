@@ -271,6 +271,10 @@ fun MainScreen(
             uiState = uiState,
             isDark = isDark
         )
+        // 框架回调还没到就先继续显示初始化页，而不是直接判定「模块未激活」。
+        // 否则首启时 isInitializing 先结束、回调后到时，用户会看到阻断页闪一下
+        // 再自动回到主界面，容易误判成装坏了。宽限期只在小窗口内生效。
+        uiState.isFrameworkCheckPending && !uiState.isLSPosedActive -> InitializingScreen(isDark)
         !uiState.isLSPosedActive -> BlockingScreen(
             icon = Icons.Rounded.Extension,
             title = stringResource(R.string.lsposed_not_active),

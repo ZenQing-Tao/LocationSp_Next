@@ -34,12 +34,15 @@ import io.github.zenqingtao.nearfold.ui.liquid.AndroidFloatingBottomBar
 import io.github.zenqingtao.nearfold.ui.liquid.FloatingBottomBarItem
 import io.github.zenqingtao.nearfold.ui.screen.spoofing.SpoofingIntent
 import io.github.zenqingtao.nearfold.ui.theme.AccentBlue
+import io.github.zenqingtao.nearfold.utils.InitialViewport
 import io.github.zenqingtao.nearfold.viewmodel.MainViewModel
 import io.github.zenqingtao.nearfold.viewmodel.UpdateViewModel
 import io.github.zenqingtao.nearfold.viewmodel.getIgnoredVersion
+import io.github.zenqingtao.nearfold.viewmodel.getLastMapZoom
 import io.github.zenqingtao.nearfold.viewmodel.handleSpoofingIntent
 import io.github.zenqingtao.nearfold.viewmodel.isDomesticEnvironment
 import io.github.zenqingtao.nearfold.viewmodel.setIgnoredVersion
+import io.github.zenqingtao.nearfold.viewmodel.setLastMapZoom
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -110,6 +113,10 @@ fun MainScaffoldScreen(
     LaunchedEffect(uiState.mapPickMode) {
         if (uiState.mapPickMode != MapPickMode.TAP) routeTapPick = null
     }
+
+    // 首帧 moveCamera 会触发一次相机停稳，视觉中心模式会把那次「中心点」当成用户选点。
+    // 这个计数器记录还要跳过几次停稳回调，避免刚算好的初始坐标又被写回输入框。
+    var suppressCameraConfirmCount by remember { mutableIntStateOf(0) }
 
     val isDark = isSystemInDarkTheme()
     val updateViewModel: UpdateViewModel = koinViewModel()
@@ -238,11 +245,50 @@ fun MainScaffoldScreen(
                             mapController = controller
                             controller.disableUiControls()
                             controller.setMapType(uiState.mapType)
-                            val initLat = uiState.latitudeInput.toDoubleOrNull() ?: 39.9042
-                            val initLng = uiState.longitudeInput.toDoubleOrNull() ?: 116.4074
-                            controller.moveCamera(initLat, initLng, 15f)
+
+                            // 首帧视野：层级用上次记住的（没记过就 z13），坐标做合法性校验。
+                            //
+                            // 原实现是写死 z15 加天安门兜底，有两处代价：
+                            //   1. z15 一屏连预取要几十块瓦片，冷缓存下每块 1~2 秒（跨境 CDN），
+                            //      首屏就卡在等瓦片上；z13 只要几块。
+                            //   2. 定位未回来时坐标为空，兜底天安门会让首帧在北京拉一轮瓦片，
+                            //      而定位回调只改坐标输入框、**不移动相机**（见 applyNativeLocation），
+                            //      结果就是「人不在北京，屏幕上却是北京」。
+                            //
+                            // 注意只在首次 onMapReady 设置：后续切引擎/切样式会重建 controller，
+                            // 若每次都重置相机，用户切图回来的视野会被无故拉回去。
+                            val initialCamera = InitialViewport.decide(
+                                savedLat = uiState.latitudeInput,
+                                savedLng = uiState.longitudeInput,
+                                savedZoom = viewModel.getLastMapZoom()
+                            )
+                            controller.moveCamera(
+                                initialCamera.lat,
+                                initialCamera.lng,
+                                initialCamera.zoom
+                            )
+
+                            // 首帧这次 moveCamera 会让相机停稳，进而触发 OnCameraIdle。
+                            // 视觉中心模式下那个回调会把「相机中心」确认为选点，于是刚算好的
+                            // 兜底坐标又被写回坐标输入框——修复等于白修。这里记下「要跳过几次停稳」。
+                            //
+                            // 采信了真实历史位置时跳过一次：那个坐标本来就是用户的，无需再确认。
+                            // 走的是兜底坐标时不跳，让用户拖动后仍能正常选点（此时相机已被用户接管）。
+                            suppressCameraConfirmCount =
+                                if (initialCamera.hasPosition) 1 else 0
 
                             controller.setOnCameraChangeListener { lat, lng ->
+                                // 相机停稳时顺手记住当前层级，下次打开直接回到这里。
+                                // 用停稳回调而不是移动回调：拖动过程中会高频触发，没必要每次都写盘。
+                                mapController?.cameraZoom?.toFloat()?.let { zoom ->
+                                    viewModel.setLastMapZoom(zoom)
+                                }
+
+                                // 首帧定位产生的这一次停稳不当作选点，见上面的说明。
+                                if (suppressCameraConfirmCount > 0) {
+                                    suppressCameraConfirmCount--
+                                    return@setOnCameraChangeListener
+                                }
                                 // 只有「视觉中心选点」模式才由相机停稳来确认选点。
                                 // 点击模式下拖动/缩放只改变视野，不该改动已选坐标。
                                 if (currentSelectedTab == BottomTab.Location.ordinal &&

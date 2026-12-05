@@ -126,6 +126,18 @@ data class AppState(
     /** 非空即触发"确认重启应用"弹窗；内容来自 lsposedManager.getHookedApps() */
     val hookedAppsToRestart: List<AppInfoItem>? = null,
     val isLSPosedActive: Boolean = false,
+    /**
+     * 框架连接检测是否仍在宽限期内。
+     *
+     * `isLSPosedActive` 由 `XposedServiceHelper.registerListener` 的回调异步置位
+     * （`LocationApp` 在子线程注册），而 `isInitializing` 由 IO 块结束时置位，
+     * 两者赛跑。若初始化先完成、回调后到，`MainScreen` 会先命中「!isLSPosedActive」
+     * 分支闪一下「模块未激活」阻断页，再被动切换回主界面。新装用户第一次打开
+     * 就遇到这个，很容易误判成「装坏了」。
+     *
+     * 宽限期内先不判定为「未激活」，继续显示初始化页等回调落地。
+     */
+    val isFrameworkCheckPending: Boolean = true,
     val longitudeInput: String = "",
     val latitudeInput: String = "",
     val showCoordinateError: Boolean = false,
