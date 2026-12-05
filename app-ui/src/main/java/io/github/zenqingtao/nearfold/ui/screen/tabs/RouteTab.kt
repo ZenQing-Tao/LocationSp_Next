@@ -99,6 +99,15 @@ fun RouteTab(
     mapController: AppMapController?,
     isActive: Boolean = true,
     bottomBarHeight: Dp = 90.dp,
+    /**
+     * 点击选点模式下「用户点了地图、但还没按『添加第 N 点』」的暂存坐标。
+     *
+     * 视觉中心模式（默认）下传 null，本页行为与 3.3.0 之前完全一致：
+     * 靠屏幕中央准心瞄准，按按钮时取相机中心。
+     */
+    pendingTapPick: Pair<Double, Double>? = null,
+    /** 把暂存点落成路点后（或用户撤销）通知外层清空，避免残留旧标记。 */
+    onClearPendingTapPick: () -> Unit = {},
     manageDataViewModel: ManageDataViewModel = koinViewModel()
 ) {
     val collectionRoutes by viewModel.collectionRoutes.collectAsState()
@@ -184,7 +193,7 @@ fun RouteTab(
 
     val manageDataList = manageDataViewModel.uiState.collectAsState().value.dataList
     var liveMarker by remember { mutableStateOf<AppMapMarker?>(null) }
-    LaunchedEffect(routePoints, mapController, manageDataList, isActive, collectionRoutes, uiState.selectedCollectionRouteId) {
+    LaunchedEffect(routePoints, mapController, manageDataList, isActive, collectionRoutes, uiState.selectedCollectionRouteId, pendingTapPick) {
         if (!isActive) return@LaunchedEffect
         val map = mapController ?: return@LaunchedEffect
         map.clear()
@@ -236,6 +245,16 @@ fun RouteTab(
                     MarkerType.ORANGE
                 )
             }
+        }
+
+        // 点击选点模式下「已点、但还没按添加」的暂存点，用独立标记显示，
+        // 让用户看得见自己刚点在哪，而不是点完毫无反馈。
+        pendingTapPick?.let { (pLat, pLng) ->
+            map.addMarker(
+                pLat, pLng,
+                context.getString(R.string.route_pending_tap_pick),
+                MarkerType.DEFAULT
+            )
         }
     }
 
@@ -330,7 +349,11 @@ fun RouteTab(
                 }
 
                 // 中心瞄准十字准心（选点阶段显示，搜索激活时隐藏）
-                if ((stage == RoutePlanStage.SELECTING || stage == RoutePlanStage.IDLE) && !searchActive) {
+                // 点击选点模式下准心会误导「中心即选点」，与定位页一致地隐藏。
+                if ((stage == RoutePlanStage.SELECTING || stage == RoutePlanStage.IDLE) &&
+                    !searchActive &&
+                    uiState.mapPickMode == MapPickMode.CENTER
+                ) {
                     Icon(
                         Icons.Rounded.AddLocationAlt,
                         contentDescription = null,
@@ -400,7 +423,15 @@ fun RouteTab(
 
                             // 撤销上一个点
                             IconButton(
-                                onClick = { viewModel.undoLastRoutePoint() },
+                                onClick = {
+                                    // 有暂存点就先撤掉暂存点（相当于「我点错了」），
+                                    // 否则再撤上一条已落成的路点。
+                                    if (pendingTapPick != null) {
+                                        onClearPendingTapPick()
+                                    } else {
+                                        viewModel.undoLastRoutePoint()
+                                    }
+                                },
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Icon(
@@ -474,15 +505,33 @@ fun RouteTab(
                     routePoints = routePoints,
                     uiState = uiState,
                     onConfirmPoint = {
-                        val tLat = mapController?.cameraTargetLat
-                        val tLng = mapController?.cameraTargetLng
-                        if (tLat != null && tLng != null) {
-                            viewModel.addRoutePoint(tLat, tLng)
+                        // 点击选点模式：优先用用户刚才点下的暂存点，落成路点后清掉暂存标记。
+                        // 视觉中心模式：维持原行为，取相机中心。
+                        val pending = pendingTapPick
+                        if (uiState.mapPickMode == MapPickMode.TAP) {
+                            if (pending != null) {
+                                viewModel.addRoutePoint(pending.first, pending.second)
+                                onClearPendingTapPick()
+                            } else {
+                                // 点击模式下没有暂存点就什么都不加，
+                                // 绝不能悄悄退回相机中心坐标——那正是这个 bug 的成因。
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.route_tap_pick_hint),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         } else {
-                            val fallbackLat = uiState.latitudeInput.toDoubleOrNull()
-                            val fallbackLng = uiState.longitudeInput.toDoubleOrNull()
-                            if (fallbackLat != null && fallbackLng != null) {
-                                viewModel.addRoutePoint(fallbackLat, fallbackLng)
+                            val tLat = mapController?.cameraTargetLat
+                            val tLng = mapController?.cameraTargetLng
+                            if (tLat != null && tLng != null) {
+                                viewModel.addRoutePoint(tLat, tLng)
+                            } else {
+                                val fallbackLat = uiState.latitudeInput.toDoubleOrNull()
+                                val fallbackLng = uiState.longitudeInput.toDoubleOrNull()
+                                if (fallbackLat != null && fallbackLng != null) {
+                                    viewModel.addRoutePoint(fallbackLat, fallbackLng)
+                                }
                             }
                         }
                     },

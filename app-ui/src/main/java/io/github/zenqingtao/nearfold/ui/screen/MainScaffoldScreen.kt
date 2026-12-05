@@ -94,6 +94,23 @@ fun MainScaffoldScreen(
     // 选点模式会在弹窗里随时切换，而三个地图监听器是长期存活的闭包，
     // 直接读 uiState.mapPickMode 会拿到注册那一刻的旧值，必须走 rememberUpdatedState。
     val currentPickMode by rememberUpdatedState(uiState.mapPickMode)
+
+    // 路线页在「点击选点」模式下暂存用户刚点的位置，等按「添加第 N 点」时才落成路点，
+    // 与视觉中心模式「先瞄准、后确认」的节奏保持一致。
+    // 视觉中心模式下恒为 null，RouteTab 不会读它。
+    var routeTapPick by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+
+    // 离开路线页后残留的待确认点已无意义，顺手清掉，免得下次进来看到旧标记。
+    LaunchedEffect(selectedTab) {
+        if (selectedTab != BottomTab.Route.ordinal) routeTapPick = null
+    }
+
+    // 切回视觉中心模式时，点击暂存的点不该留着——
+    // 两种模式对「选点」的语义不同，混着残留会让人以为模式没生效。
+    LaunchedEffect(uiState.mapPickMode) {
+        if (uiState.mapPickMode != MapPickMode.TAP) routeTapPick = null
+    }
+
     val isDark = isSystemInDarkTheme()
     val updateViewModel: UpdateViewModel = koinViewModel()
 
@@ -253,17 +270,28 @@ fun MainScaffoldScreen(
                                 }
                             }
                             controller.setOnMapClickListener { lat, lng ->
-                                // 点击选点：点哪里选哪里。只在定位页且点击模式下生效，
-                                // 避免在路线页点地图时把首页的目标坐标改掉。
-                                if (currentSelectedTab == BottomTab.Location.ordinal &&
-                                    currentPickMode == MapPickMode.TAP
-                                ) {
-                                    viewModel.handleSpoofingIntent(
-                                        SpoofingIntent.ConfirmMapPoint(
-                                            lat,
-                                            lng
+                                // 点击选点：点哪里选哪里。
+                                //
+                                // 定位页 → 直接确认模拟坐标；
+                                // 路线页 → 只暂存「待添加的点」，由「添加第 N 点」按钮决定是否落成路点。
+                                //   这样和视觉中心模式「先瞄准、后确认」的节奏一致，
+                                //   也避免在路线页点地图时把首页的目标坐标改掉。
+                                // 其它 Tab（功能/关于）不动。
+                                when {
+                                    currentSelectedTab == BottomTab.Location.ordinal &&
+                                        currentPickMode == MapPickMode.TAP -> {
+                                        viewModel.handleSpoofingIntent(
+                                            SpoofingIntent.ConfirmMapPoint(
+                                                lat,
+                                                lng
+                                            )
                                         )
-                                    )
+                                    }
+
+                                    currentSelectedTab == BottomTab.Route.ordinal &&
+                                        currentPickMode == MapPickMode.TAP -> {
+                                        routeTapPick = lat to lng
+                                    }
                                 }
                             }
                         }
@@ -363,7 +391,11 @@ fun MainScaffoldScreen(
                             uiState = uiState,
                             mapController = mapController,
                             isActive = true,
-                            bottomBarHeight = paddingValues.calculateBottomPadding()
+                            bottomBarHeight = paddingValues.calculateBottomPadding(),
+                            // 点击选点模式下「已点、但还没按添加」的暂存坐标。
+                            // 视觉中心模式下恒为 null，路线页行为与 3.3.0 之前完全一致。
+                            pendingTapPick = if (uiState.mapPickMode == MapPickMode.TAP) routeTapPick else null,
+                            onClearPendingTapPick = { routeTapPick = null }
                         )
 
                         BottomTab.Features.ordinal -> io.github.zenqingtao.nearfold.ui.screen.tabs.FeaturesTab(

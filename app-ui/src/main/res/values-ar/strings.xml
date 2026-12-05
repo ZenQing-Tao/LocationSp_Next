@@ -206,6 +206,8 @@
     <string name="loaded_route">تم تحميل المسار "%s"</string>
     <string name="add_start_point">إضافة نقطة البداية</string>
     <string name="add_nth_point">إضافة النقطة %d</string>
+    <string name="route_pending_tap_pick">نقطة معلقة</string>
+    <string name="route_tap_pick_hint">اضغط على موقع على الخريطة أولاً</string>
     <string name="route_back_to_selecting">تراجع</string>
     <string name="reselect">إعادة الاختيار</string>
     <string name="bookmark">حفظ</string>

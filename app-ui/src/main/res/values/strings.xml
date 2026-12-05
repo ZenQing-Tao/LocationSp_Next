@@ -342,6 +342,8 @@
     <string name="loaded_route">Loaded route "%s"</string>
     <string name="add_start_point">Add Start Point</string>
     <string name="add_nth_point">Add Point %d</string>
+    <string name="route_pending_tap_pick">Pending point</string>
+    <string name="route_tap_pick_hint">Tap a location on the map first</string>
     <string name="route_back_to_selecting">Back to picking points</string>
     <string name="reselect">Reselect</string>
     <string name="bookmark">Save</string>
