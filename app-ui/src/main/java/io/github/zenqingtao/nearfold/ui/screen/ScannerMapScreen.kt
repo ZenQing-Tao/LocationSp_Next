@@ -43,6 +43,7 @@ import io.github.zenqingtao.nearfold.viewmodel.MainViewModel
 import io.github.zenqingtao.nearfold.viewmodel.fetchCurrentLocation
 import io.github.zenqingtao.nearfold.viewmodel.isDomesticEnvironment
 import io.github.zenqingtao.nearfold.viewmodel.setMapEngine
+import io.github.zenqingtao.nearfold.viewmodel.setMapPickMode
 import io.github.zenqingtao.nearfold.viewmodel.setMapType
 import io.github.zenqingtao.nearfold.viewmodel.toggleContinuousScanning
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard

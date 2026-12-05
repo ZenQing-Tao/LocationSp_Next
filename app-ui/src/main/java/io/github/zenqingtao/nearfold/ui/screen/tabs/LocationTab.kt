@@ -81,6 +81,7 @@ import io.github.zenqingtao.nearfold.viewmodel.selectCollectedLocation
 import io.github.zenqingtao.nearfold.viewmodel.setAltitude
 import io.github.zenqingtao.nearfold.viewmodel.setAltitudeVariation
 import io.github.zenqingtao.nearfold.viewmodel.setMapEngine
+import io.github.zenqingtao.nearfold.viewmodel.setMapPickMode
 import io.github.zenqingtao.nearfold.viewmodel.setMapType
 import io.github.zenqingtao.nearfold.viewmodel.setSatelliteCount
 import io.github.zenqingtao.nearfold.viewmodel.setSearchMode

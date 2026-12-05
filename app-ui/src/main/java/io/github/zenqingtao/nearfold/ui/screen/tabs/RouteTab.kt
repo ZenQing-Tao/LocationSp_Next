@@ -71,6 +71,7 @@ import io.github.zenqingtao.nearfold.viewmodel.setCustomSpeedMs
 import io.github.zenqingtao.nearfold.viewmodel.setEnableStepSimulation
 import io.github.zenqingtao.nearfold.viewmodel.setIsAutoCadence
 import io.github.zenqingtao.nearfold.viewmodel.setMapEngine
+import io.github.zenqingtao.nearfold.viewmodel.setMapPickMode
 import io.github.zenqingtao.nearfold.viewmodel.setMapType
 import io.github.zenqingtao.nearfold.viewmodel.setRouteRunMode
 import io.github.zenqingtao.nearfold.viewmodel.setRouteSimMode
