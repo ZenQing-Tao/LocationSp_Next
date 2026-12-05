@@ -203,13 +203,23 @@ class BaiduMapControllerImpl(
     private var pickMarkerLng: Double? = null
 
     init {
-        map.setOnMapClickListener { latLng ->
-            // 与该文件 camera 回调保持同一口径（本引擎两条路径都是直接透传，不做坐标系转换）。
-            // 注意：百度 SDK 原生是 BD-09LL，直接塞 GCJ-02 理论上会有偏移，
-            // 但这是本文件既有的全局约定，此处刻意不单独修正——
-            // 单独修正会让「点击选点」与「视觉中心选点」落到不同位置，比统一偏移更难排查。
-            mapClickListener?.invoke(latLng.latitude, latLng.longitude)
-        }
+        // 百度 SDK 7.6.4 的 OnMapClickListener 是双方法接口（onMapClick + onMapPoiClick），
+        // 不是 SAM，因此不能用 lambda 直接传，必须显式实现匿名对象。
+        // 签名依据（javap 查 SDK aar 确认）：
+        //   onMapClick(Lcom/baidu/mapapi/model/LatLng;)V      —— 返回 void
+        //   onMapPoiClick(Lcom/baidu/mapapi/map/MapPoi;)V     —— 返回 void，MapPoi 在 map 包下
+        map.setOnMapClickListener(object : BaiduMap.OnMapClickListener {
+            override fun onMapClick(latLng: LatLng?) {
+                // 与该文件 camera 回调保持同一口径（本引擎两条路径都是直接透传，不做坐标系转换）。
+                // 注意：百度 SDK 原生是 BD-09LL，直接塞 GCJ-02 理论上会有偏移，
+                // 但这是本文件既有的全局约定，此处刻意不单独修正——
+                // 单独修正会让「点击选点」与「视觉中心选点」落到不同位置，比统一偏移更难排查。
+                latLng?.let { mapClickListener?.invoke(it.latitude, it.longitude) }
+            }
+
+            // POI 点击不作为选点触发，避免误把兴趣点当成用户选的位置。
+            override fun onMapPoiClick(p0: com.baidu.mapapi.map.MapPoi?) {}
+        })
         map.setOnMapStatusChangeListener(object :
             BaiduMap.OnMapStatusChangeListener {
             private var lastReason: Int = 0
