@@ -19,10 +19,9 @@ Android system-level location and wireless-environment simulation framework base
 <p align="center"><sub>Icon inspired by the 「缩地青符」 (Shrink-Earth Talisman).</sub></p>
 <p align="center"><strong>Shrink the earth to an inch; travel a thousand miles a day.</strong></p>
 
-**Nearfold** = *near* + *fold* — "fold what is far into what is near", the English rendering of the Chinese notion 缩地 ("shrinking the earth").
-The Chinese name is **近地折叠**.
-The icon is inspired by the 缩地青符 (Shrink-Earth Talisman). This project uses that image strictly for **authorized, controlled location testing**.
+**Nearfold** = *near* + *fold*, i.e. "folding what is far into what is near" — exactly what 缩地 means. Chinese name: **近地折叠**.
 
+The 缩地青符 is a talisman said to compress a thousand miles into a handspan. In this project the motif is used only for **authorized, controlled location testing**.
 
 ## Contents
 
@@ -187,11 +186,12 @@ The default basemap uses OpenFreeMap vector tiles. If it stays blank, make sure 
 **In dark mode the map takes a moment to appear?**
 The dark style has more layers, so first-time shader compilation is slower than in light mode. A progress hint is shown while loading and dismisses as soon as the style is ready and the first frame has been rendered; if it is still not ready after 2.5 seconds the hint also dismisses, so it never keeps covering the map.
 
-**Search says "quota exhausted"?**
-AMap search is metered per key. Use your own key and avoid sharing it.
+**Search says "quota exhausted" or "daily free searches reached"?**
 
-**Search says "daily free searches reached"?**
-The built-in search services (Photon / Nominatim) allow up to 8 searches per device per day to avoid overloading public instances. For more, set a custom search endpoint, or switch to AMap / Baidu / Google with your own key (neither is capped by us).
+The two messages come from different sources — which one you see depends on the engine in use:
+
+- **"Quota exhausted"**: you are on the AMap / Baidu / Google engine, and the quota belongs to the key you supplied. Use your own key and avoid sharing it.
+- **"Daily free searches reached"**: you are on the built-in services (Photon / Nominatim), capped at 8 searches per device per day to avoid overloading public instances. For more, set a custom search endpoint, or switch to AMap / Baidu / Google with your own key (neither is capped by us).
 
 **Search says "service unreachable"?**
 Neither Photon nor Nominatim could be reached (common on some networks). Set a custom search endpoint in settings, or switch to the AMap engine with your own key.
