@@ -185,7 +185,7 @@
     <string name="info_tab_title">المعلومات والإعدادات</string>
     <string name="features_tab_title">الميزات</string>
     <string name="features_tab_desc">أدوات الإدارة وبيانات البيئة المحلية</string>
-    <string name="app_slogan">أداة لتزييف الموقع، لا أكثر.</string>
+    <string name="app_slogan">تطوى الأرض، فتُقطع ألف ميل في يوم.</string>
     <string name="default_language">اللغة الافتراضية</string>
     <string name="map_engine_auto">اختيار تلقائي</string>
     <string name="map_engine_amap">خرائط Amap</string>
@@ -527,4 +527,15 @@
     <string name="theme_mode_dark">داكن دائماً</string>
     <string name="theme_mode_dark_desc">تبقى الواجهة والخريطة داكنة بغض النظر عن إعداد النظام</string>
     <string name="theme_mode_note">هذا الخيار يغيّر ألوان التطبيق ونمط الخريطة فقط، ولا يعدّل إعدادات النظام ولا يؤثر على التطبيقات الأخرى.</string>
+    <!-- أقسام الاستيراد والتصدير -->
+    <string name="section_position">الأماكن والمسارات</string>
+    <string name="section_position_desc">الأماكن المحفوظة والمسارات والبيانات المجمعة</string>
+    <string name="section_simulation">إعدادات المحاكاة</string>
+    <string name="section_simulation_desc">إعدادات الخريطة وسرعة السير وواقعية الحركة</string>
+    <string name="section_gait">قالب المشية</string>
+    <string name="section_gait_desc">نمط خطواتك الشخصي، يُختار بشكل منفصل</string>
+    <string name="section_api">مفاتيح API</string>
+    <string name="section_api_desc">بيانات اعتماد المطوّر، شاركها بحذر</string>
+    <string name="category_gait_template">قالب المشية</string>
+    <string name="category_gait_template_warning">بيانات حيوية للمشي — لا تُضمّنها عند المشاركة</string>
 </resources>

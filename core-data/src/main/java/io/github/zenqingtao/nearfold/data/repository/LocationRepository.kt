@@ -200,6 +200,24 @@ class LocationRepository(
 
     val isFloatingJoystickShowing: Boolean get() = spoofingServiceController.isFloatingJoystickShowing
 
+    /**
+     * 把最新的位置 / 速度 / 模式推给前台通知。
+     *
+     * 由运动状态流触发（路线播放与悬浮窗摇杆都会经过），
+     * 服务没在跑时静默忽略：用户没开模拟就没有通知可刷。
+     */
+    fun updateSpoofingNotification(
+        context: Context,
+        lat: Double,
+        lng: Double,
+        speedMs: Double,
+        routeMode: Boolean,
+        paused: Boolean
+    ) {
+        if (!spoofingServiceController.isRunning) return
+        spoofingServiceController.updateContent(context, lat, lng, speedMs, routeMode, paused)
+    }
+
     fun setFloatingJoystickVisible(context: Context, visible: Boolean) =
         spoofingServiceController.setFloatingJoystickVisible(context, visible)
 

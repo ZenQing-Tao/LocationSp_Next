@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="spoofing_service_title">محاكي الموقع</string>
-    <string name="spoofing_service_content">محاكاة الموقع: %1$s, %2$s</string>
+    <string name="spoofing_service_title">Nearfold</string>
+    <string name="spoofing_service_content">محاكاة نقطة: %1$s, %2$s</string>
+        <string name="spoofing_service_content_route">محاكاة الحركة: %1$s</string>
+    <string name="spoofing_service_content_paused">تم إيقاف المحاكاة</string>
     <string name="spoofing_service_channel_name">خدمة محاكي الموقع</string>
     <string name="spoofing_bg_notification_title">إشعار الحفاظ على تشغيل محاكاة الموقع في الخلفية</string>
 </resources>

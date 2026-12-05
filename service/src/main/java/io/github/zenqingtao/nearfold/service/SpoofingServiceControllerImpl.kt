@@ -38,4 +38,32 @@ class SpoofingServiceControllerImpl : SpoofingServiceController {
         val intent = Intent(context, FloatingJoystickService::class.java)
         if (visible) context.startService(intent) else context.stopService(intent)
     }
+
+    override fun updateContent(
+        context: Context,
+        lat: Double,
+        lng: Double,
+        speedMs: Double,
+        routeMode: Boolean,
+        paused: Boolean
+    ) {
+        // 服务没在跑就没通知可刷；这里用 startService 而不是 startForegroundService，
+        // 因为服务已处于前台状态，再走 startForegroundService 会触发系统对
+        // 「启动前台服务却未及时 setForeground」的检查。
+        if (!SpoofingService.isRunning) return
+        try {
+            context.startService(
+                Intent(context, SpoofingService::class.java).apply {
+                    action = SpoofingService.ACTION_UPDATE
+                    putExtra(SpoofingService.EXTRA_LAT, lat)
+                    putExtra(SpoofingService.EXTRA_LNG, lng)
+                    putExtra(SpoofingService.EXTRA_SPEED, speedMs)
+                    putExtra(SpoofingService.EXTRA_ROUTE_MODE, routeMode)
+                    putExtra(SpoofingService.EXTRA_PAUSED, paused)
+                }
+            )
+        } catch (e: Throwable) {
+            e.printStackTrace()
+        }
+    }
 }

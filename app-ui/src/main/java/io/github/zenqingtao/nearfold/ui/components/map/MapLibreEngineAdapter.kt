@@ -710,29 +710,59 @@ fun OsmMapViewContainer(
                     // 「底图可见」的判定只能放在容器里：这些 add/remove 方法定义在 MapView 上，
                     // 而 controller 只持有 MapLibreMap，拿不到它们。
                     //
-                    // 判定条件是「样式已加载」+「整图渲染完成」两个叠加：
-                    // onCreate 后即使还没 setStyle，空白地图也会渲染出 fully=true 的空帧，
-                    // 只看渲染标志会提前收掉提示，用户仍盯着空屏。
+                    // 判定策略是多层兜底，谁先满足用谁（见下方 notifyLoaded）：
+                    //   1. 样式已加载 + 任意一帧渲染完成 —— 画布已有内容就算可见；
+                    //   2. 硬超时 —— 宁可露出可能仍在渐显的地图，也不长期盖着提示；
+                    //   3. 加载失败 —— 立即收提示，不把 UI 卡在 loading 态。
+                    //
+                    // 早期版本要求 fully=true 才收提示，实测不可取：fully 只在「整张图完整渲染」
+                    // 时才为真，深色样式 55 层首次编译 shader 较慢、瓦片又在持续加载，
+                    // 该条件可能长时间不满足，底图早已画出来却被提示一直盖住，
+                    // 观感就是「深色模式底图永远加载不出来」。
+                    var notified = false
                     var styleLoaded = false
+
+                    val notifyLoaded = {
+                        if (!notified) {
+                            notified = true
+                            onMapLoaded()
+                        }
+                    }
+
                     val styleListener = MapView.OnDidFinishLoadingStyleListener {
                         styleLoaded = true
                     }
                     mapView.addOnDidFinishLoadingStyleListener(styleListener)
 
-                    // 用可空变量持有监听器自身，回调里靠它自我移除。
+                    // 第一帧渲染完成即认为底图可见。
                     //
-                    // 不能写 removeOnDidFinishRenderingMapListener(this)：
-                    // 这里处于 `mapView.apply { ... }` 内部，`this` 指的是 mapView 本身
-                    // （apply 的接收者），传进去等于「从 mapView 上移除 mapView」，
-                    // 类型不符且无效，监听器会一直挂着反复回调。
-                    var renderListener: MapView.OnDidFinishRenderingMapListener? = null
-                    renderListener = MapView.OnDidFinishRenderingMapListener { fully ->
-                        if (!fully || !styleLoaded) return@OnDidFinishRenderingMapListener
-                        mapView.removeOnDidFinishLoadingStyleListener(styleListener)
-                        renderListener?.let { mapView.removeOnDidFinishRenderingMapListener(it) }
-                        onMapLoaded()
+                    // 用 OnDidFinishRenderingFrameListener 而不是 OnDidFinishRenderingMapListener：
+                    // 前者每帧都会回调，第一帧就意味着画布已经出图；后者要等「整图渲染完」，
+                    // 而瓦片是渐进加载的，那个时机可能很晚甚至迟迟不到。
+                    //
+                    // 仍要求 styleLoaded，避免空样式阶段渲染出的空白帧提前收掉提示。
+                    // 注意这里不看 fully 参数：fully=false 也可能是「已画出一部分图」的正常中间帧。
+                    var frameListener: MapView.OnDidFinishRenderingFrameListener? = null
+                    frameListener = MapView.OnDidFinishRenderingFrameListener { _, _, _ ->
+                        if (styleLoaded) {
+                            frameListener?.let { mapView.removeOnDidFinishRenderingFrameListener(it) }
+                            notifyLoaded()
+                        }
                     }
-                    renderListener?.let { mapView.addOnDidFinishRenderingMapListener(it) }
+                    frameListener?.let { mapView.addOnDidFinishRenderingFrameListener(it) }
+
+                    // 失败兜底：加载出错时立即收提示，避免 UI 永久停在 loading。
+                    val failListener = MapView.OnDidFailLoadingMapListener {
+                        notifyLoaded()
+                    }
+                    mapView.addOnDidFailLoadingMapListener(failListener)
+
+                    // 硬超时兜底。
+                    //
+                    // 2.5 秒取自冷启动实测：样式解析 + 首帧通常在 1 秒内完成，
+                    // 慢网下也基本能出图。真到这一步说明地图状态不确定，
+                    // 与其继续盖着让用户以为卡死，不如露出来——至少能操作、能自行判断。
+                    mapView.postDelayed({ notifyLoaded() }, 2500L)
                     onControllerCreated(controller)
                     onMapReady(controller)
                 }

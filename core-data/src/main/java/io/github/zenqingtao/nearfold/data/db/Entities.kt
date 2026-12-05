@@ -258,6 +258,7 @@ data class SavedRouteEntity(
  */
 @Serializable
 data class ExportedSettings(
+    // ---------- 原有字段（v3 起就有，保持默认值不变以兼容老文件） ----------
     val mockWifi: Boolean = true,
     val mockCell: Boolean = true,
     val mockBluetooth: Boolean = true,
@@ -266,7 +267,66 @@ data class ExportedSettings(
     val altitudeVariationM: Int? = null,
     val satelliteCount: String = "",
     val mapType: String = "",
-    val mapEngine: String = ""
+    val mapEngine: String = "",
+
+    // ---------- v5 新增：地图配置 ----------
+    // 新字段一律可空且默认 null：null 表示「这个文件里没有该项」，
+    // 导入时据此跳过写入，避免用默认值覆盖用户当前设置。
+    /** 选点方式 CENTER / TAP */
+    val mapPickMode: String? = null,
+    /** 打开 App 时是否停留上次地图位置 */
+    val keepLastMapPosition: Boolean? = null,
+    /** 自定义瓦片源地址（空串表示用内置源） */
+    val customTileUrl: String? = null,
+    /** 自定义搜索服务地址 */
+    val customSearchUrl: String? = null,
+
+    // ---------- v5 新增：路线模拟 ----------
+    /** 上次选择的运行模式 LOOP / MANUAL */
+    val routeRunMode: String? = null,
+    /** 上次选择的巡航速度档位（SimMode 枚举名） */
+    val routeSimMode: String? = null,
+    /** 自定义速度（m/s） */
+    val routeCustomSpeedMs: Float? = null,
+
+    // ---------- v5 新增：运动真实度 ----------
+    /** 随机强度档位（0 关 / 1 低 / 2 中 / 3 高） */
+    val realismLevel: Int? = null,
+    /** 速度浮动百分比 */
+    val speedFluctuationPct: Int? = null,
+    /** 每公里配速浮动幅度（秒） */
+    val paceVariationSec: Int? = null,
+    /** 体力衰减档位（0 关 / 1 弱 / 2 强） */
+    val fatigueLevel: Int? = null,
+    /** 开始掉速的里程（公里，字符串以保留输入中的半截内容） */
+    val fatigueStartKm: String? = null,
+    /** 首公里偏快（秒，负数=更快） */
+    val firstKmBiasSec: Int? = null,
+
+    // ---------- v5 新增：步态 ----------
+    /**
+     * 个人步态模板（GaitTemplate.encode() 的结果）。
+     *
+     * 单独成项且独立勾选，不随普通设置一起导出：
+     * 它是用户真实走路时采样的生理特征，分享配置文件给他人时不该连带泄露。
+     */
+    val gaitTemplate: String? = null,
+    val useGaitTemplate: Boolean? = null
+)
+
+/**
+ * 个人步态模板。
+ *
+ * 单独成类而不是塞进 [ExportedSettings]，是因为它是用户真实走路时采样的
+ * 生理特征数据，与「地图源」「配速档位」这类偏好设置性质不同。
+ * 分享配置文件给他人时不应连带泄露，因此导出时独立勾选、默认关闭。
+ */
+@Serializable
+data class ExportedGait(
+    /** GaitTemplate.encode() 的结果，空串表示未录制 */
+    val gaitTemplate: String = "",
+    /** 是否启用步态模板 */
+    val useGaitTemplate: Boolean = false
 )
 
 /**
@@ -287,7 +347,7 @@ data class ExportedApiKeys(
 // 旧的 version 2 文件缺这两个字段时会落到默认值 null，无需特殊兼容处理。
 @Serializable
 data class NearfoldDataPackage(
-    val version: Int = 4,
+    val version: Int = 5,
     val exportTimestamp: Long = System.currentTimeMillis(),
     val appVersion: String = "2.0.0",
     val locations: List<CompleteLocation> = emptyList(),
@@ -296,5 +356,7 @@ data class NearfoldDataPackage(
     val savedRoutes: List<SavedRouteEntity> = emptyList(),
     val appCoordinateSystems: Map<String, String> = emptyMap(),
     val settings: ExportedSettings? = null,
+    /** 步态模板；null 表示本次导出未包含（v5 之前的老文件恒为 null） */
+    val gait: ExportedGait? = null,
     val apiKeys: ExportedApiKeys? = null
 )

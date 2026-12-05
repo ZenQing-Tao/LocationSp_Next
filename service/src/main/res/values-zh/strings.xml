@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="spoofing_service_title">位置模拟器</string>
-    <string name="spoofing_service_content">正在模拟位置: %1$s, %2$s</string>
+    <string name="spoofing_service_title">近地折叠</string>
+    <string name="spoofing_service_content">正在模拟点位: %1$s, %2$s</string>
+        <string name="spoofing_service_content_route">正在模拟运动: %1$s</string>
+    <string name="spoofing_service_content_paused">已停止模拟</string>
     <string name="spoofing_service_channel_name">位置模拟服务</string>
     <string name="spoofing_bg_notification_title">模拟定位后台保活通知</string>
     <string name="floating_joystick_title">摇杆</string>

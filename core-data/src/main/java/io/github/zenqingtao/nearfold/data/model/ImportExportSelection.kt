@@ -10,13 +10,21 @@ data class ImportExportSelection(
     val savedLocations: Boolean = true,
     val savedRoutes: Boolean = true,
     val appCoordinateSystems: Boolean = true,
+    /** 地图配置 + 路线模拟 + 运动真实度，作为同一板块「模拟设置」整体导出 */
     val settings: Boolean = true,
+    /**
+     * 个人步态模板。
+     *
+     * 默认关闭：它是用户真实走路时采样的生理特征，与地图源、配速档位这类
+     * 偏好设置性质不同。分享设置文件给他人时不应连带带出。
+     */
+    val gaitTemplate: Boolean = false,
     val apiKeys: Boolean = false
 ) {
     /** 一项都没勾时不应该允许继续 */
     val hasAny: Boolean
         get() = locations || savedLocations || savedRoutes ||
-                appCoordinateSystems || settings || apiKeys
+                appCoordinateSystems || settings || gaitTemplate || apiKeys
 }
 
 /**
@@ -30,5 +38,7 @@ data class ImportExportCounts(
     val savedRoutes: Int = 0,
     val appCoordinateSystems: Int = 0,
     val settings: Int = 0,
+    /** 有录制的步态模板时为 1，否则 0（0 会让对话框禁用该项） */
+    val gaitTemplate: Int = 0,
     val apiKeys: Int = 0
 )

@@ -123,6 +123,8 @@ fun FeaturesTab(
                 savedRoutes = pkg.savedRoutes.size,
                 appCoordinateSystems = pkg.appCoordinateSystems.size,
                 settings = if (pkg.settings != null) 1 else 0,
+                // 文件里带步态模板才可选；v5 之前的文件没有该字段，恒为 0
+                gaitTemplate = if (pkg.gait?.gaitTemplate?.isNotEmpty() == true) 1 else 0,
                 apiKeys = if (pkg.apiKeys != null) 1 else 0
             ),
             onConfirm = { selection ->

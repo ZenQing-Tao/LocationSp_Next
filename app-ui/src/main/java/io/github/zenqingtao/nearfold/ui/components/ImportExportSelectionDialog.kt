@@ -97,6 +97,11 @@ fun ImportExportSelectionDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
+                    // ---------- 板块一：位置与路线 ----------
+                    SectionHeader(
+                        title = stringResource(R.string.section_position),
+                        subtitle = stringResource(R.string.section_position_desc)
+                    )
                     SelectionRow(
                         label = stringResource(R.string.category_collected_data),
                         count = counts.locations,
@@ -121,12 +126,37 @@ fun ImportExportSelectionDialog(
                         checked = selection.appCoordinateSystems,
                         onCheckedChange = { selection = selection.copy(appCoordinateSystems = it) }
                     )
+
+                    // ---------- 板块二：模拟设置 ----------
+                    SectionHeader(
+                        title = stringResource(R.string.section_simulation),
+                        subtitle = stringResource(R.string.section_simulation_desc)
+                    )
                     SelectionRow(
                         label = stringResource(R.string.category_app_settings),
                         count = counts.settings,
                         showCount = false,
                         checked = selection.settings,
                         onCheckedChange = { selection = selection.copy(settings = it) }
+                    )
+
+                    // ---------- 板块三：步态模板（独立，默认不勾） ----------
+                    SectionHeader(
+                        title = stringResource(R.string.section_gait),
+                        subtitle = stringResource(R.string.section_gait_desc)
+                    )
+                    SelectionRow(
+                        label = stringResource(R.string.category_gait_template),
+                        count = counts.gaitTemplate,
+                        warning = stringResource(R.string.category_gait_template_warning),
+                        checked = selection.gaitTemplate,
+                        onCheckedChange = { selection = selection.copy(gaitTemplate = it) }
+                    )
+
+                    // ---------- 板块四：API 密钥 ----------
+                    SectionHeader(
+                        title = stringResource(R.string.section_api),
+                        subtitle = stringResource(R.string.section_api_desc)
                     )
                     SelectionRow(
                         label = stringResource(R.string.category_api_keys),
@@ -164,6 +194,30 @@ fun ImportExportSelectionDialog(
                 }
             }
         }
+    }
+}
+
+/**
+ * 板块标题。
+ *
+ * 分组的意义不只是好看：导出列表原来是一串平铺的勾选项，
+ * 用户很难判断「软件设置」里到底包含什么、自己改过的配速会不会被带过去。
+ * 分组后每组标题说明覆盖范围，勾选前就能知道迁移过去的是什么。
+ */
+@Composable
+private fun SectionHeader(title: String, subtitle: String) {
+    Column(modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)) {
+        Text(
+            text = title,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = AccentBlue
+        )
+        Text(
+            text = subtitle,
+            fontSize = 10.sp,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+        )
     }
 }
 

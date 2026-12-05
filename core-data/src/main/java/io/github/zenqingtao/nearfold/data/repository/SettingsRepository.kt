@@ -268,6 +268,20 @@ class SettingsRepository(private val settingsManager: SettingsManager) {
      * 默认 [MapPickMode.CENTER]，与 3.3.0 之前完全一致；
      * 存储值是枚举的 `name`，未知历史值由 [MapPickMode.fromName] 回落。
      */
+    /** 自定义瓦片源地址；空串表示使用内置样式 */
+    var customTileUrl: String
+        get() = settingsManager.customTileUrl
+        set(value) {
+            settingsManager.customTileUrl = value
+        }
+
+    /** 自定义搜索服务地址 */
+    var customSearchUrl: String
+        get() = settingsManager.customSearchUrl
+        set(value) {
+            settingsManager.customSearchUrl = value
+        }
+
     var mapPickMode: MapPickMode
         get() = MapPickMode.fromName(settingsManager.mapPickMode)
         set(value) {

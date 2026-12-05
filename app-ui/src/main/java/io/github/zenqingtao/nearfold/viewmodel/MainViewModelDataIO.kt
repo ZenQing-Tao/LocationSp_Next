@@ -413,6 +413,8 @@ internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) ->
                 savedRoutes = locationRepository.getAllSavedRoutesList().size,
                 appCoordinateSystems = settingsRepository.getAppCoordinateSystems().size,
                 settings = 1,
+                // 有录制才让这一项可选；没录过就别让用户勾了个空分类
+                gaitTemplate = if (settingsRepository.gaitTemplate.isNotEmpty()) 1 else 0,
                 apiKeys = listOf(
                     settingsRepository.getAmapApiKey(),
                     settingsRepository.getBaiduApiKey(),
@@ -443,8 +445,11 @@ internal fun MainViewModel.exportEnvironmentData(
             val savedRoutes = if (selection.savedRoutes) locationRepository.getAllSavedRoutesList() else emptyList()
             val appCoordinateSystems =
                 if (selection.appCoordinateSystems) settingsRepository.getAppCoordinateSystems() else emptyMap()
+            // 地图配置 + 路线模拟 + 运动真实度：老用户迁移后这些不该回到默认值，
+            // 否则得对着图1、图2 重新调一遍，等于迁移了个半成品。
             val settings = if (selection.settings) {
                 io.github.zenqingtao.nearfold.data.db.ExportedSettings(
+                    // 原有项
                     mockWifi = settingsRepository.mockWifi,
                     mockCell = settingsRepository.mockCell,
                     mockBluetooth = settingsRepository.mockBluetooth,
@@ -453,7 +458,33 @@ internal fun MainViewModel.exportEnvironmentData(
                     altitudeVariationM = settingsRepository.altitudeVariationM,
                     satelliteCount = settingsRepository.satelliteCount,
                     mapType = settingsRepository.getMapType(),
-                    mapEngine = settingsRepository.getMapEngine()
+                    mapEngine = settingsRepository.getMapEngine(),
+                    // 地图配置
+                    // mapPickMode 在 Repository 层是枚举，写文件时存名字
+                    mapPickMode = settingsRepository.mapPickMode.name,
+                    keepLastMapPosition = settingsRepository.keepLastMapPosition,
+                    customTileUrl = settingsRepository.customTileUrl,
+                    customSearchUrl = settingsRepository.customSearchUrl,
+                    // 路线模拟（图1 里选过的运行模式与巡航档位）
+                    routeRunMode = settingsRepository.routeRunMode,
+                    routeSimMode = settingsRepository.routeSimMode,
+                    routeCustomSpeedMs = settingsRepository.routeCustomSpeedMs,
+                    // 运动真实度（图2 的四项）
+                    realismLevel = settingsRepository.realismLevel,
+                    speedFluctuationPct = settingsRepository.speedFluctuationPct,
+                    paceVariationSec = settingsRepository.paceVariationSec,
+                    fatigueLevel = settingsRepository.fatigueLevel,
+                    fatigueStartKm = settingsRepository.fatigueStartKm,
+                    firstKmBiasSec = settingsRepository.firstKmBiasSec
+                )
+            } else null
+
+            // 步态模板单独成项：这是用户真实走路的生理采样，
+            // 跟普通配置捆在一起导出会让「分享设置给朋友」连带泄露生物特征。
+            val gaitTemplate = if (selection.gaitTemplate) {
+                io.github.zenqingtao.nearfold.data.db.ExportedGait(
+                    gaitTemplate = settingsRepository.gaitTemplate,
+                    useGaitTemplate = settingsRepository.useGaitTemplate
                 )
             } else null
             val apiKeys = if (selection.apiKeys) {
@@ -467,7 +498,7 @@ internal fun MainViewModel.exportEnvironmentData(
             } else null
 
             val dataPackage = io.github.zenqingtao.nearfold.data.db.NearfoldDataPackage(
-                version = 4,
+                version = 5,
                 exportTimestamp = System.currentTimeMillis(),
                 appVersion = "2.0.0",
                 locations = locations,
@@ -476,6 +507,7 @@ internal fun MainViewModel.exportEnvironmentData(
                 savedRoutes = savedRoutes,
                 appCoordinateSystems = appCoordinateSystems,
                 settings = settings,
+                gait = gaitTemplate,
                 apiKeys = apiKeys
             )
 
@@ -563,7 +595,7 @@ private fun MainViewModel.parseImportPackageInternal(
     val pkgHasContent = pkg != null && (
             pkg.locations.isNotEmpty() || pkg.collectionRoutes.isNotEmpty() || pkg.savedLocations.isNotEmpty() ||
                     pkg.savedRoutes.isNotEmpty() || pkg.appCoordinateSystems.isNotEmpty() ||
-                    pkg.settings != null || pkg.apiKeys != null
+                    pkg.settings != null || pkg.apiKeys != null || pkg.gait != null
             )
     if (pkgHasContent) return pkg
 
@@ -640,6 +672,52 @@ internal fun MainViewModel.applyImportPackage(
                     if (s.satelliteCount.isNotBlank()) settingsRepository.satelliteCount = s.satelliteCount
                     if (s.mapType.isNotBlank()) settingsRepository.setMapType(s.mapType)
                     if (s.mapEngine.isNotBlank()) settingsRepository.setMapEngine(s.mapEngine)
+
+                    // ---------- v5 新增项 ----------
+                    //
+                    // 全部用 ?.let 判断：新字段在 v4 及更早的文件里不存在，
+                    // 反序列化后为 null，这里就跳过写入。
+                    // 若写成 `settingsRepository.x = s.x ?: 默认值`，
+                    // 导入一份老备份就会把用户当前的运动真实度整组重置 —— 那正是要避免的。
+                    // 未知值由 MapPickMode.fromName 回落，不会因脏数据让选点失效
+                    s.mapPickMode?.let {
+                        settingsRepository.mapPickMode =
+                            io.github.zenqingtao.nearfold.data.model.MapPickMode.fromName(it)
+                    }
+                    s.keepLastMapPosition?.let { settingsRepository.keepLastMapPosition = it }
+                    s.customTileUrl?.let { settingsRepository.customTileUrl = it }
+                    s.customSearchUrl?.let { settingsRepository.customSearchUrl = it }
+
+                    s.routeRunMode?.let { settingsRepository.routeRunMode = it }
+                    s.routeSimMode?.let { settingsRepository.routeSimMode = it }
+                    s.routeCustomSpeedMs?.let { settingsRepository.routeCustomSpeedMs = it }
+
+                    s.realismLevel?.let { settingsRepository.realismLevel = it }
+                    s.speedFluctuationPct?.let { settingsRepository.speedFluctuationPct = it }
+                    s.paceVariationSec?.let { settingsRepository.paceVariationSec = it }
+                    s.fatigueLevel?.let { settingsRepository.fatigueLevel = it }
+                    // 掉速起点是文件里的字符串，可能被手工改坏（"abc" / "NaN" / 负数）。
+                    // 这里做一层校验：不合法就跳过，保留用户当前值，不让脏数据进存储。
+                    //
+                    // 为什么不放进 SettingsManager 的 setter：那个 setter 还要服务输入框，
+                    // 必须接受 "2." 这种正在编辑中的半截内容，收紧会让用户打不了字。
+                    s.fatigueStartKm?.let { raw ->
+                        val km = raw.trim().toDoubleOrNull()
+                        if (km != null && km.isFinite() && km in 0.0..1000.0) {
+                            settingsRepository.fatigueStartKm =
+                                String.format(java.util.Locale.US, "%.1f", km)
+                        }
+                    }
+                    s.firstKmBiasSec?.let { settingsRepository.firstKmBiasSec = it }
+                }
+            }
+            // 步态模板：独立分类，只有用户明确勾选才写入
+            if (selection.gaitTemplate) {
+                pkg.gait?.let { g ->
+                    if (g.gaitTemplate.isNotEmpty()) {
+                        settingsRepository.gaitTemplate = g.gaitTemplate
+                    }
+                    settingsRepository.useGaitTemplate = g.useGaitTemplate
                 }
             }
             if (selection.apiKeys) {

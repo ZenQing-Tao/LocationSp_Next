@@ -607,6 +607,27 @@ internal fun MainViewModel.observeMotionController() {
                 settingsRepository.routeSimMode = simMode.name
                 _uiState.update { it.copy(routeSimMode = simMode) }
             }
+
+            // 把运行状态推给前台通知，让它显示「正在模拟运动: 3.0 m/s」而不是固定坐标。
+            //
+            // 为什么选在这里：这是「位置 / 速度 / 模式」唯一的汇合点，
+            // 路线播放与悬浮窗摇杆都经过这条流，接在这里两种操作方式都能覆盖。
+            //
+            // routeMode 只在 ROUTE 下为真：MANUAL 是摇杆微调，
+            // 仍属于「在某个点附近动」，正文显示坐标比显示速度更符合直觉。
+            val routeMode = st.mode == MotionController.Mode.ROUTE
+            SpoofingState.simSpeedMs = st.speedMs
+            SpoofingState.isRouteMode = routeMode
+            locationRepository.updateSpoofingNotification(
+                context = context,
+                lat = st.lat,
+                lng = st.lng,
+                speedMs = st.speedMs,
+                routeMode = routeMode,
+                // 暂停时通知退化为静态「已停止模拟」，点位与路线统一处理：
+                // 暂停下速度恒为 0，显示「正在模拟运动: 0.0 m/s」只是噪音。
+                paused = st.paused
+            )
         }
     }
 }

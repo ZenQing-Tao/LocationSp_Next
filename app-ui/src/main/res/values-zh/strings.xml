@@ -320,7 +320,7 @@
     <string name="info_tab_title">信息与设置</string>
     <string name="features_tab_title">功能</string>
     <string name="features_tab_desc">管理工具与本地环境数据</string>
-    <string name="app_slogan">这是一个模拟定位软件，仅此而已</string>
+    <string name="app_slogan">缩地成寸，日行千里。</string>
     <string name="default_language">默认语言</string>
     <string name="map_engine_auto">自动选择</string>
     <string name="map_engine_amap">高德地图</string>
@@ -715,4 +715,15 @@
     <string name="theme_mode_dark">始终深色</string>
     <string name="theme_mode_dark_desc">无论系统设置如何，界面与地图保持深色</string>
     <string name="theme_mode_note">此项仅调整应用自身的界面配色与地图底图，不会改动系统设置，也不影响其他应用。</string>
+    <!-- 导入导出分组 -->
+    <string name="section_position">位置与路线</string>
+    <string name="section_position_desc">收藏点位、保存路线与采集数据</string>
+    <string name="section_simulation">模拟设置</string>
+    <string name="section_simulation_desc">地图配置、路线巡航档位、运动真实度</string>
+    <string name="section_gait">步态模板</string>
+    <string name="section_gait_desc">个人步频与步伐特征，单独选择</string>
+    <string name="section_api">API 密钥</string>
+    <string name="section_api_desc">开发者凭据，请谨慎分享</string>
+    <string name="category_gait_template">步态模板</string>
+    <string name="category_gait_template_warning">含真实行走的生理特征，分享时请勿包含</string>
 </resources>
