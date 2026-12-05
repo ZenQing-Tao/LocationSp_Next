@@ -6,7 +6,7 @@
 
 ## Supported Versions
 
-LocationSpoofer is actively maintained. Security updates and bug fixes are prioritized on the latest release and the `main` branch.
+Nearfold is actively maintained. Security updates and bug fixes are prioritized on the latest release and the `main` branch.
 
 | Version | Supported          |
 | ------- | ------------------ |
@@ -18,12 +18,12 @@ LocationSpoofer is actively maintained. Security updates and bug fixes are prior
 
 ## Reporting a Vulnerability
 
-We take the security and stability of LocationSpoofer seriously. If you discover a security vulnerability or critical risk, we appreciate your efforts in practicing responsible disclosure.
+We take the security and stability of Nearfold seriously. If you discover a security vulnerability or critical risk, we appreciate your efforts in practicing responsible disclosure.
 
 ### How to Report
 
 1. **GitHub Security Advisories (Preferred)**:
-   Please report security vulnerabilities privately via GitHub's [Private Vulnerability Reporting](https://github.com/ZenQing-Tao/Groundfold/security/advisories/new) feature on this repository.
+   Please report security vulnerabilities privately via GitHub's [Private Vulnerability Reporting](https://github.com/ZenQing-Tao/Nearfold/security/advisories/new) feature on this repository.
 
 2. **Alternative Disclosure**:
    If private vulnerability reporting is unavailable, please open an issue stating only that it is security-related (do not disclose exploitable details publicly); a maintainer will reach out through another channel.
@@ -45,4 +45,4 @@ To help us triage and resolve the issue quickly, please provide:
 
 ---
 
-Thank you for helping keep LocationSpoofer and our users safe!
+Thank you for helping keep Nearfold and our users safe!

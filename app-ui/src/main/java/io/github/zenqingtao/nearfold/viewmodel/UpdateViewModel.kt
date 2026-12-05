@@ -49,9 +49,9 @@ class UpdateViewModel(private val context: Context) : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val request = Request.Builder()
-                    // 仓库名仍是 LocationSp_Next（3.3.0 只改了应用名与包名，仓库改名留到正式发布时再做），
-                    // 这里原本写的是 Nearfold，实际返回 404，导致每次检查都报「网络错误」。
-                    .url("https://api.github.com/repos/ZenQing-Tao/LocationSp_Next/releases")
+                    // 仓库已同步更名为 Nearfold（GitHub 侧重命名，旧地址 301 重定向到新地址）。
+                    // 不要改回旧名：旧名已不再是仓库的 canonical 名称。
+                    .url("https://api.github.com/repos/ZenQing-Tao/Nearfold/releases")
                     .header("Accept", "application/vnd.github.v3+json")
                     .build()
 

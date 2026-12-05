@@ -2,11 +2,11 @@
 
 ---
 
-# Contributing to LocationSpoofer
+# Contributing to Nearfold
 
-First off, thank you for considering contributing to LocationSpoofer! 🎉
+First off, thank you for considering contributing to Nearfold! 🎉
 
-Contributions from the community help make LocationSpoofer more stable, reliable, and effective.
+Contributions from the community help make Nearfold more stable, reliable, and effective.
 
 ---
 
@@ -26,7 +26,7 @@ Contributions from the community help make LocationSpoofer more stable, reliable
 
 ## Code of Conduct
 
-This project and everyone participating in it is governed by the [LocationSpoofer Code of Conduct](CODE_OF_CONDUCT_EN.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to the project maintainers.
+This project and everyone participating in it is governed by the [Nearfold Code of Conduct](CODE_OF_CONDUCT_EN.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to the project maintainers.
 
 ---
 
@@ -35,7 +35,7 @@ This project and everyone participating in it is governed by the [LocationSpoofe
 ### Reporting Bugs
 
 Before creating a bug report, please:
-* Check the [existing Issues](https://github.com/ZenQing-Tao/Groundfold/issues) to ensure the problem hasn't already been reported.
+* Check the [existing Issues](https://github.com/ZenQing-Tao/Nearfold/issues) to ensure the problem hasn't already been reported.
 * Ensure you are running a supported environment (**Android 8.0+**, **KernelSU / APatch / Magisk**, **LSPosed API 101+**).
 
 When filing a bug report via the **Bug Report Template**, please provide:
@@ -79,10 +79,10 @@ Feature requests are welcome! When opening an issue via the **Feature Request Te
 ### Building
 ```bash
 # Clone the repository
-git clone https://github.com/ZenQing-Tao/Groundfold.git
+git clone https://github.com/ZenQing-Tao/Nearfold.git
 
 # Open directory
-cd LocationSpoofer
+cd Nearfold
 
 # Build debug APK
 ./gradlew assembleDebug
@@ -95,7 +95,7 @@ cd LocationSpoofer
 
 ## Architecture & Guidelines
 
-LocationSpoofer is structured using **MVVM + Clean Architecture**, split into 6 Gradle modules by responsibility:
+Nearfold is structured using **MVVM + Clean Architecture**, split into 6 Gradle modules by responsibility:
 
 | Module | Type | Responsibility |
 |---|---|---|
@@ -158,4 +158,4 @@ docs: update README with API 101+ specifications
 
 ---
 
-Thank you for contributing to LocationSpoofer!
+Thank you for contributing to Nearfold!

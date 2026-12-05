@@ -6,7 +6,7 @@
 
 ## 支持的版本
 
-LocationSpoofer 处于持续维护状态。安全更新与缺陷修复将优先应用于最新发布版本以及 `main` 主分支。
+Nearfold 处于持续维护状态。安全更新与缺陷修复将优先应用于最新发布版本以及 `main` 主分支。
 
 | 版本 | 是否支持安全维护 |
 | ---- | ---------------- |
@@ -18,12 +18,12 @@ LocationSpoofer 处于持续维护状态。安全更新与缺陷修复将优先�
 
 ## 报告安全漏洞
 
-我们非常重视 LocationSpoofer 的安全性与稳定性。如果你发现了安全漏洞或关键风控泄漏隐患，欢迎通过负责任的漏洞披露流程向我们反馈。
+我们非常重视 Nearfold 的安全性与稳定性。如果你发现了安全漏洞或关键风控泄漏隐患，欢迎通过负责任的漏洞披露流程向我们反馈。
 
 ### 如何报告
 
 1. **GitHub 私密漏洞报告 (推荐)**：
-   请通过 GitHub 提供的 [Private Vulnerability Reporting](https://github.com/ZenQing-Tao/Groundfold/security/advisories/new) 功能发起私密安全通报。
+   请通过 GitHub 提供的 [Private Vulnerability Reporting](https://github.com/ZenQing-Tao/Nearfold/security/advisories/new) 功能发起私密安全通报。
 
 2. **备用反馈渠道**：
    如果无法使用 GitHub 私密安全通报，请在本仓库 Issues 中提交一条说明性的话题（不要在公开 Issue 里披露可直接利用的细节），维护者会通过其他渠道联系你。
@@ -45,4 +45,4 @@ LocationSpoofer 处于持续维护状态。安全更新与缺陷修复将优先�
 
 ---
 
-感谢你为保护 LocationSpoofer 及其用户安全所做出的贡献！
+感谢你为保护 Nearfold 及其用户安全所做出的贡献！

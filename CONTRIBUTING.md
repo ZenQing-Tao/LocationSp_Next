@@ -2,11 +2,11 @@
 
 ---
 
-# LocationSpoofer 贡献指南
+# Nearfold 贡献指南
 
-感谢你关注并愿意为 LocationSpoofer 做出贡献！🎉
+感谢你关注并愿意为 Nearfold 做出贡献！🎉
 
-来自开源社区的每一份贡献都能帮助 LocationSpoofer 变得更加稳定、高效与可靠。
+来自开源社区的每一份贡献都能帮助 Nearfold 变得更加稳定、高效与可靠。
 
 ---
 
@@ -26,7 +26,7 @@
 
 ## 行为准则
 
-本项目及所有参与者均受 [LocationSpoofer 行为准则](CODE_OF_CONDUCT.md) 的约束。参与项目即表示你同意遵守该准则。若发现违规行为，请及时联系项目维护者。
+本项目及所有参与者均受 [Nearfold 行为准则](CODE_OF_CONDUCT.md) 的约束。参与项目即表示你同意遵守该准则。若发现违规行为，请及时联系项目维护者。
 
 ---
 
@@ -35,7 +35,7 @@
 ### 反馈缺陷 (Bug)
 
 在提交 Issue 前，请确认：
-* 检索 [已有的 Issues](https://github.com/ZenQing-Tao/Groundfold/issues) 确保问题未被重复汇报。
+* 检索 [已有的 Issues](https://github.com/ZenQing-Tao/Nearfold/issues) 确保问题未被重复汇报。
 * 确保运行在支持的基础环境中（**Android 8.0+**、**KernelSU / APatch / Magisk**、**LSPosed API 101+**）。
 
 通过 **缺陷报告模板** 提交问题时，请尽可能提供详细信息：
@@ -79,10 +79,10 @@
 ### 编译构建
 ```bash
 # 克隆仓库
-git clone https://github.com/ZenQing-Tao/Groundfold.git
+git clone https://github.com/ZenQing-Tao/Nearfold.git
 
 # 进入目录
-cd LocationSpoofer
+cd Nearfold
 
 # 编译 Debug APK
 ./gradlew assembleDebug
@@ -95,7 +95,7 @@ cd LocationSpoofer
 
 ## 项目架构与开发规范
 
-LocationSpoofer 基于 **MVVM + Clean Architecture** 构建，代码按职责拆分为 6 个 Gradle 模块：
+Nearfold 基于 **MVVM + Clean Architecture** 构建，代码按职责拆分为 6 个 Gradle 模块：
 
 | 模块 | 类型 | 职责 |
 |---|---|---|
@@ -158,4 +158,4 @@ docs: 更新 README 中关于 LSPosed API 101+ 的规范描述
 
 ---
 
-再次感谢你对 LocationSpoofer 开源社区的支持与贡献！
+再次感谢你对 Nearfold 开源社区的支持与贡献！
