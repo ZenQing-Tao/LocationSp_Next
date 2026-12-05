@@ -263,7 +263,8 @@ fun AMapViewContainer(
     isDark: Boolean,
     modifier: Modifier,
     onMapReady: (AppMapController) -> Unit,
-    onControllerCreated: (AppMapController) -> Unit
+    onControllerCreated: (AppMapController) -> Unit,
+    onMapLoaded: () -> Unit = {}
 ) {
     val amapView = remember {
         val view = TextureMapView(context)
@@ -300,6 +301,8 @@ fun AMapViewContainer(
                     onControllerCreated(controller)
                     controller.setDarkMode(isDark, context)
                     onMapReady(controller)
+                    // 高德的 OnMapLoadedListener 本身就是「底图绘制完成」，直接转发。
+                    onMapLoaded()
                 }
             }
         },

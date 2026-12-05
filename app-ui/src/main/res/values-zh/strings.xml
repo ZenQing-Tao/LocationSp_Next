@@ -181,6 +181,7 @@
     <string name="lsposed_not_active">LSPosed 模块未激活</string>
     <string name="lsposed_message">请在 LSPosed 管理器中启用本模块，\n勾选需要欺骗的应用后重启目标应用。</string>
     <string name="initializing_env">正在初始化环境...</string>
+    <string name="map_loading_tiles">正在加载底图…</string>
     <string name="select_language">选择语言</string>
     <string name="ok">确定</string>
     <string name="walking">步行</string>

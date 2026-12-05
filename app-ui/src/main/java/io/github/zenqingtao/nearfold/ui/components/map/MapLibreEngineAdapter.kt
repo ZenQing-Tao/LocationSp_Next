@@ -73,8 +73,39 @@ class MapLibreControllerImpl(
      *
      * 默认 `false` 保持既有调用点的行为不变。
      */
-    initialDark: Boolean = false
+    initialDark: Boolean = false,
+    /**
+     * 底图首帧绘制完成的回调。
+     *
+     * 用于驱动 UI 的「正在加载底图」提示：MapLibre 的 `getMapAsync` 只保证
+     * 地图对象可用，此时样式尚未解析、瓦片一块未拉，屏幕上只有一块纯底色。
+     * 真正的第一帧画出来时触发本回调，提示才有依据收起来。
+     *
+     * 只触发一次；若地图在首帧前就被销毁则不会触发（调用方需自行兜底）。
+     */
+    private val onFirstFrameDrawn: (() -> Unit)? = null
 ) : AppMapController {
+
+    /** 首帧渲染信号是否已经发出，保证只回调一次。 */
+    private var firstFrameNotified = false
+
+    /**
+     * 挂载「首帧渲染完成」监听。
+     *
+     * 用 fullyRendered 作为判定条件而不是「任意一帧」：
+     * 样式解析完到瓦片到位之间还会经历若干空帧，那些帧画出来的仍是纯底色，
+     * 过早收掉提示会让用户看到「提示消失但地图还是空」。
+     */
+    private fun listenFirstFrame(style: Style) {
+        if (firstFrameNotified) return
+        val listener = org.maplibre.android.maps.MapLibreMap.OnDidFinishRenderingFrameListener { fullyRendered ->
+            if (!fullyRendered || firstFrameNotified) return@OnDidFinishRenderingFrameListener
+            firstFrameNotified = true
+            map.removeOnDidFinishRenderingFrameListener(this@OnDidFinishRenderingFrameListener)
+            onFirstFrameDrawn?.invoke()
+        }
+        map.addOnDidFinishRenderingFrameListener(listener)
+    }
 
     private var isDarkMode: Boolean = initialDark
     private var currentMapType: AppMapType = AppMapType.NORMAL
@@ -449,6 +480,9 @@ class MapLibreControllerImpl(
         }
         map.setStyle(builder) { style ->
             rebuildOverlays(style)
+            // 样式解析完成后才开始等待首帧渲染。
+            // 必须放在 setStyle 回调里：样式没解析完时监听器收不到有意义的帧事件。
+            listenFirstFrame(style)
         }
     }
 
@@ -645,7 +679,8 @@ fun OsmMapViewContainer(
     isDark: Boolean,
     modifier: Modifier = Modifier,
     onMapReady: (AppMapController) -> Unit,
-    onControllerCreated: (AppMapController) -> Unit
+    onControllerCreated: (AppMapController) -> Unit,
+    onMapLoaded: () -> Unit = {}
 ) {
     val mapView = remember {
         ensureMapLibreInitialized(context)
@@ -695,7 +730,12 @@ fun OsmMapViewContainer(
                 getMapAsync { map ->
                     // 把 isDark 提前交给构造函数，让 setMapType 那一次就应用正确的样式；
                     // 否则深色下会连续 setStyle 两遍（同一个 JSON 重建两次），白拉长首帧。
-                    val controller = MapLibreControllerImpl(map, context, initialDark = isDark)
+                    val controller = MapLibreControllerImpl(
+                        map = map,
+                        context = context,
+                        initialDark = isDark,
+                        onFirstFrameDrawn = onMapLoaded
+                    )
                     controller.setMapType(AppMapType.NORMAL)
                     controller.setDarkMode(isDark, context)
                     onControllerCreated(controller)

@@ -345,7 +345,8 @@ fun BaiduMapViewContainer(
     isDark: Boolean,
     modifier: Modifier,
     onMapReady: (AppMapController) -> Unit,
-    onControllerCreated: (AppMapController) -> Unit
+    onControllerCreated: (AppMapController) -> Unit,
+    onMapLoaded: () -> Unit = {}
 ) {
     val baiduMapView = remember {
         ensureBaiduInitialized(context)
@@ -381,6 +382,8 @@ fun BaiduMapViewContainer(
                     onControllerCreated(controller)
                     controller.setDarkMode(isDark, context)
                     onMapReady(controller)
+                    // 百度这个回调同样是「底图绘制完成」，直接转发。
+                    onMapLoaded()
                 }
             }
         },

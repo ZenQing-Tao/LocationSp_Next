@@ -298,7 +298,8 @@ fun GoogleMapViewContainer(
     isDark: Boolean,
     modifier: Modifier,
     onMapReady: (AppMapController) -> Unit,
-    onControllerCreated: (AppMapController) -> Unit
+    onControllerCreated: (AppMapController) -> Unit,
+    onMapLoaded: () -> Unit = {}
 ) {
     val gmapView = remember {
         GMapView(context).apply {
@@ -335,6 +336,9 @@ fun GoogleMapViewContainer(
                     onControllerCreated(controller)
                     controller.setDarkMode(isDark, context)
                     onMapReady(controller)
+                    // getMapAsync 只表示 map 对象可用，此时瓦片尚未绘制。
+                    // 真正「底图可见」要等 setOnMapLoadedCallback，与高德/百度对齐。
+                    map.setOnMapLoadedCallback { onMapLoaded() }
                 }
             }
         },

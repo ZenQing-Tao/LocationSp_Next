@@ -67,6 +67,7 @@
     <string name="lsposed_not_active">وحدة LSPosed غير نشطة</string>
     <string name="lsposed_message">يرجى تمكين هذه الوحدة في مدير LSPosed،\nواختيار التطبيقات المستهدفة، ثم إعادة تشغيلها.</string>
     <string name="initializing_env">جاري تهيئة البيئة...</string>
+    <string name="map_loading_tiles">جاري تحميل الخريطة الأساسية…</string>
     <string name="select_language">اختر اللغة</string>
     <string name="ok">موافق</string>
     <string name="walking">مشي</string>

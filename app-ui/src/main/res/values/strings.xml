@@ -176,6 +176,7 @@
     <string name="lsposed_not_active">LSPosed Module Not Active</string>
     <string name="lsposed_message">Please enable this module in LSPosed Manager,\nselect the target apps, and restart them.</string>
     <string name="initializing_env">Initializing environment...</string>
+    <string name="map_loading_tiles">Loading base map…</string>
     <string name="select_language">Select Language</string>
     <string name="ok">OK</string>
     <string name="walking">Walking</string>

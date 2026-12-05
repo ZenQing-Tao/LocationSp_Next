@@ -1,6 +1,7 @@
 package io.github.zenqingtao.nearfold.ui.components
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -10,6 +11,7 @@ import io.github.zenqingtao.nearfold.data.model.MapEngine
 import io.github.zenqingtao.nearfold.ui.components.map.AMapViewContainer
 import io.github.zenqingtao.nearfold.ui.components.map.BaiduMapViewContainer
 import io.github.zenqingtao.nearfold.ui.components.map.GoogleMapViewContainer
+import io.github.zenqingtao.nearfold.ui.components.map.MapLoadingOverlay
 import io.github.zenqingtao.nearfold.ui.components.map.OsmMapViewContainer
 
 interface AppMapMarker {
@@ -94,12 +96,36 @@ fun AppMapView(
     mapEngine: MapEngine,
     isDomestic: Boolean,
     modifier: Modifier = Modifier,
-    onMapReady: (AppMapController) -> Unit
+    /** 是否显示内置的「正在加载底图」提示。各引擎的判定时机见 onMapLoaded。 */
+    showLoadingOverlay: Boolean = true,
+    onMapReady: (AppMapController) -> Unit,
+    /** 底图可见时回调。默认只用于收掉内置提示。 */
+    onMapLoaded: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val isDark = isSystemInDarkTheme()
+
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
+
+    // 底图是否已经画出来。
+    //
+    // 只有四个引擎各自真正的「绘制完成」信号才置 true，不会因为
+    // onMapReady（仅表示地图对象就绪）提前收掉提示。
+    var mapLoaded by remember { mutableStateOf(false) }
+
+    /**
+     * 收掉加载提示的统一入口。
+     *
+     * 幂等：只处理第一次。MapLibre 的首帧监听、高德/百度的加载回调
+     * 在切样式或切地图类型时可能再次触发，这里挡住重复的状态写入。
+     */
+    val handleMapLoaded = {
+        if (!mapLoaded) {
+            mapLoaded = true
+            onMapLoaded()
+        }
+    }
 
     LaunchedEffect(isDark, mapController) {
         mapController?.setDarkMode(isDark, context)
@@ -113,52 +139,66 @@ fun AppMapView(
         else -> MapEngine.OSM
     }
 
-    when (activeEngine) {
-        MapEngine.OSM -> {
-            OsmMapViewContainer(
-                context = context,
-                lifecycleOwner = lifecycleOwner,
-                isDark = isDark,
-                modifier = modifier,
-                onMapReady = onMapReady,
-                onControllerCreated = { mapController = it }
-            )
+    // 地图本体与加载提示叠放：提示在上层，底图出来后淡出。
+    // Box 只负责叠放，尺寸由地图本体自己持有的 modifier 决定。
+    Box {
+        when (activeEngine) {
+            MapEngine.OSM -> {
+                OsmMapViewContainer(
+                    context = context,
+                    lifecycleOwner = lifecycleOwner,
+                    isDark = isDark,
+                    modifier = modifier,
+                    onMapReady = onMapReady,
+                    onControllerCreated = { mapController = it },
+                    onMapLoaded = handleMapLoaded
+                )
+            }
+
+            MapEngine.BAIDU -> {
+                BaiduMapViewContainer(
+                    context = context,
+                    lifecycleOwner = lifecycleOwner,
+                    isDark = isDark,
+                    modifier = modifier,
+                    onMapReady = onMapReady,
+                    onControllerCreated = { mapController = it },
+                    onMapLoaded = handleMapLoaded
+                )
+            }
+
+            MapEngine.GOOGLE -> {
+                GoogleMapViewContainer(
+                    context = context,
+                    lifecycleOwner = lifecycleOwner,
+                    isDark = isDark,
+                    modifier = modifier,
+                    onMapReady = onMapReady,
+                    onControllerCreated = { mapController = it },
+                    onMapLoaded = handleMapLoaded
+                )
+            }
+
+            else -> {
+                AMapViewContainer(
+                    context = context,
+                    lifecycleOwner = lifecycleOwner,
+                    isDark = isDark,
+                    modifier = modifier,
+                    onMapReady = onMapReady,
+                    onControllerCreated = { mapController = it },
+                    onMapLoaded = handleMapLoaded
+                )
+            }
         }
 
-        MapEngine.BAIDU -> {
-            BaiduMapViewContainer(
-                context = context,
-                lifecycleOwner = lifecycleOwner,
-                isDark = isDark,
-                modifier = modifier,
-                onMapReady = onMapReady,
-                onControllerCreated = { mapController = it }
-            )
-        }
-
-        MapEngine.GOOGLE -> {
-            GoogleMapViewContainer(
-                context = context,
-                lifecycleOwner = lifecycleOwner,
-                isDark = isDark,
-                modifier = modifier,
-                onMapReady = onMapReady,
-                onControllerCreated = { mapController = it }
-            )
-        }
-
-        else -> {
-            AMapViewContainer(
-                context = context,
-                lifecycleOwner = lifecycleOwner,
-                isDark = isDark,
-                modifier = modifier,
-                onMapReady = onMapReady,
-                onControllerCreated = { mapController = it }
-            )
+        // 底图出来之前盖一层进度提示，避免全新安装时长时间只有纯底色。
+        if (showLoadingOverlay) {
+            MapLoadingOverlay(visible = !mapLoaded)
         }
     }
 }
+
 
 /**
  * 是否具备可用的高德 Key。
