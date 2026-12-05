@@ -210,7 +210,10 @@ jobs:
 
       - name: Build APKs
         id: build
-        continue-on-error: true
+        # 不设 continue-on-error：编译失败必须在这一步就判定失败。
+        # 之前设了它，gradle 报错时本步骤仍显示 success，真正的失败
+        # 延后到「Verify build produced APKs」才以 APK_COUNT=0 暴露，
+        # 容易让人误以为是产物收集/命名问题，而不是编译错误。
         run: |
           case "${{ inputs.scheme }}" in
             scoped) TASKS=":app:assembleScopedDebug" ;;
@@ -233,10 +236,19 @@ jobs:
           find app/build -maxdepth 2 -type d 2>/dev/null | head -n 30 || true
           echo "=== 全仓库 *.apk ==="
           find . -name "*.apk" -type f -not -path "./.git/*" 2>/dev/null | head -n 30 || true
+          # 失败时把关键错误直接打在本步骤末尾：本步骤就是失败点，
+          # 展开即可看到原因，不必等诊断步骤、也不必翻完整 gradle 日志。
+          if [ "$RC" -ne 0 ]; then
+            echo "=== 编译失败，关键错误 ==="
+            grep -nE "FAILURE:|What went wrong|^e: |error:|Caused by:|Execution failed|Could not (find|resolve|compile|download)|A problem occurred" gradle-build.log 2>/dev/null | head -n 25 || true
+          fi
           exit $RC
 
       - name: Collect APKs
         id: collect
+        # 显式声明依赖：编译失败时无产物可收，直接跳过，
+        # 不要让「收集」步骤的存在暗示失败出在收集环节。
+        if: ${{ steps.build.outcome == 'success' }}
         run: |
           mkdir -p dist
           # 不写死 APK 输出目录：AGP 9 配合 ABI 拆分时产物路径随版本变化，
@@ -335,6 +347,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify build produced APKs
+        # 只在编译成功时校验产物；此时若仍为 0 个，
+        # 才是真正的产物路径/命名问题。
+        if: ${{ steps.build.outcome == 'success' }}
         run: |
           if [ "${{ steps.collect.outputs.APK_COUNT }}" = "0" ]; then
             echo "::error::没有产出任何 APK"
@@ -343,7 +358,10 @@ jobs:
           echo "产出 ${{ steps.collect.outputs.APK_COUNT }} 个 APK"
 
       - name: Publish APKs to GitHub Release
-        if: ${{ steps.build.outcome == 'success' }}
+        # 同时要求编译与产物收集都成功：只要 compile 过了就去发布，
+        # 一旦产物收集没产出，publish 会因 fail_on_unmatched_files 报
+        # 「文件未匹配」这种和真实原因无关的错，掩盖掉真正的问题。
+        if: ${{ steps.build.outcome == 'success' && steps.collect.outcome == 'success' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: debug-build-${{ github.run_number }}
