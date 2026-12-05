@@ -19,7 +19,7 @@
     <img src="docs/images/app_icon_light.png" width="128" alt="Nearfold 应用图标">
   </picture>
 </p>
-<p align="center"><sub>图标灵感来源于「缩地青符」</sub></p>
+<p align="center"><sub>图标灵感来源于 「缩地青符」</sub></p>
 <p align="center"><strong>缩地成寸，日行千里</strong></p>
 
 **Nearfold** = *near* + *fold*，即「把远处折叠到近前」——正是「缩地」的字面意思。中文名 **近地折叠**。
