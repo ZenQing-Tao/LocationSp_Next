@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import java.util.concurrent.TimeUnit
 
 data class UpdateUiState(
     val isLoading: Boolean = false,
@@ -34,14 +35,23 @@ class UpdateViewModel(private val context: Context) : ViewModel() {
     val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
 
     private val updateManager = UpdateManager(context)
-    private val okHttpClient = OkHttpClient()
+
+    // 更新检查是纯后台行为，不该在弱网下把人拖住：
+    // 默认 OkHttpClient 只限制单次 connect/read/write，不限制整条调用链的总时长，
+    // 加上 GitHub 在国内常被干扰、DNS 与 TLS 重试可能叠好几轮，
+    // 这里补 callTimeout 兜住总时长，避免请求长时间悬着。
+    private val okHttpClient = OkHttpClient.Builder()
+        .callTimeout(RELEASE_FETCH_CALL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .build()
 
     fun fetchReleases() {
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val request = Request.Builder()
-                    .url("https://api.github.com/repos/ZenQing-Tao/Nearfold/releases")
+                    // 仓库名仍是 LocationSp_Next（3.3.0 只改了应用名与包名，仓库改名留到正式发布时再做），
+                    // 这里原本写的是 Nearfold，实际返回 404，导致每次检查都报「网络错误」。
+                    .url("https://api.github.com/repos/ZenQing-Tao/LocationSp_Next/releases")
                     .header("Accept", "application/vnd.github.v3+json")
                     .build()
 
@@ -178,3 +188,11 @@ private fun isAssetForCurrentScheme(assetName: String): Boolean {
     val markedGlobal = assetName.contains("-global-")
     return if (BuildConfig.GLOBAL_SCHEME) markedGlobal else !markedGlobal
 }
+
+/**
+ * 更新检查整条调用链的总时长上限。
+ *
+ * 更新检查是可有可无的后台行为，不值得为它长时间占用连接：
+ * 弱网或 GitHub 被干扰时宁可快速失败，让界面落到「检查失败」而不是一直转圈。
+ */
+private const val RELEASE_FETCH_CALL_TIMEOUT_MS = 10_000L

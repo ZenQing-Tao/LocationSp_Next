@@ -43,9 +43,18 @@ import io.github.zenqingtao.nearfold.viewmodel.handleSpoofingIntent
 import io.github.zenqingtao.nearfold.viewmodel.isDomesticEnvironment
 import io.github.zenqingtao.nearfold.viewmodel.setIgnoredVersion
 import io.github.zenqingtao.nearfold.viewmodel.setLastMapZoom
+import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+
+/**
+ * 进入主界面后多久才去检查更新。
+ *
+ * 更新检查要和地图首屏抢带宽，而首屏只需要几秒，让它先跑完更划算；
+ * 这个延迟同时也保证冷启动时不会因为一次网络请求影响首帧流畅度。
+ */
+private const val STARTUP_UPDATE_CHECK_DELAY_MS = 6_000L
 
 enum class BottomTab(val icon: ImageVector) {
     Location(Icons.Rounded.MyLocation),
@@ -131,8 +140,12 @@ fun MainScaffoldScreen(
     }
     val latestRelease = targetReleases.firstOrNull()
 
-    // 软件启动进入主界面时，立即在后台检索是否有新版本发布
+    // 启动时不在首帧就去敲网络：
+    // 这个检查要发 HTTPS 请求 + 解析 JSON，和地图瓦片、字体加载抢同样的带宽与 CPU，
+    // 而用户此刻最关心的是「地图出来没有」，不是「有没有新版本」。
+    // 挪到进入主界面一段时间之后，把首屏资源优先让出去。
     LaunchedEffect(Unit) {
+        delay(STARTUP_UPDATE_CHECK_DELAY_MS)
         updateViewModel.fetchReleases()
     }
 
