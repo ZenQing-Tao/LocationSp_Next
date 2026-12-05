@@ -527,6 +527,15 @@
     <string name="theme_mode_dark">داكن دائماً</string>
     <string name="theme_mode_dark_desc">تبقى الواجهة والخريطة داكنة بغض النظر عن إعداد النظام</string>
     <string name="theme_mode_note">هذا الخيار يغيّر ألوان التطبيق ونمط الخريطة فقط، ولا يعدّل إعدادات النظام ولا يؤثر على التطبيقات الأخرى.</string>
+    <string name="app_icon_title">أيقونة التطبيق</string>
+    <string name="app_icon_desc">اختر ألوان أيقونة الشاشة الرئيسية؛ تُحدَّث الشاشة بعد التبديل</string>
+    <string name="app_icon_light">خلفية فاتحة</string>
+    <string name="app_icon_light_desc">خلفية بيضاء بخطوط داكنة، أوضح على الخلفيات الفاتحة (الافتراضي)</string>
+    <string name="app_icon_dark">خلفية داكنة</string>
+    <string name="app_icon_dark_desc">خلفية داكنة بخطوط بيضاء، أكثر تناسقاً على الخلفيات الداكنة</string>
+    <string name="app_icon_note">هذا الخيار يغيّر الأيقونة المعروضة على الشاشة الرئيسية وفي التطبيقات الأخيرة فقط. رمز شريط الحالة وأيقونة صفحة معلومات التطبيق يقرأهما النظام ولا يتغيران. إذا لم تُحدَّث الشاشة الرئيسية فوراً، فارجع إليها أو انتظر لحظة.</string>
+    <string name="app_icon_applied">تم تبديل الأيقونة؛ ستُحدَّث الشاشة الرئيسية قريباً</string>
+    <string name="app_icon_failed">لم يتم تبديل الأيقونة؛ قد يكون النظام قد منع ذلك</string>
     <!-- أقسام الاستيراد والتصدير -->
     <string name="section_position">الأماكن والمسارات</string>
     <string name="section_position_desc">الأماكن المحفوظة والمسارات والبيانات المجمعة</string>

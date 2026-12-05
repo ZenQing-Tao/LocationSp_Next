@@ -8,6 +8,7 @@ import io.github.zenqingtao.nearfold.ui.R
 import io.github.zenqingtao.nearfold.data.model.RoutePoint
 import io.github.zenqingtao.nearfold.utils.AltitudeModel
 import io.github.zenqingtao.nearfold.utils.AppThemeMode
+import io.github.zenqingtao.nearfold.utils.AppIconStyle
 import io.github.zenqingtao.nearfold.data.model.RoutePlanStage
 import io.github.zenqingtao.nearfold.data.model.AppMapType
 import io.github.zenqingtao.nearfold.data.model.MapEngine
@@ -410,6 +411,20 @@ internal fun MainViewModel.selectThemeMode(mode: String) {
 }
 
 fun MainViewModel.getSavedThemeMode(): String = settingsRepository.getThemeMode()
+
+/**
+ * 设置桌面图标样式（`light` 白底黑线 / `dark` 黑底白线）。
+ *
+ * 只负责写偏好与刷新状态；真正改桌面图标需要 PackageManager，由 UI 层
+ * 调用 `LauncherIconSwitcher.apply(...)` 完成，这样 ViewModel 保持不依赖
+ * Android 组件管理接口，仍可单测。
+ */
+internal fun MainViewModel.selectAppIconStyle(style: String) {
+    val normalized = AppIconStyle.normalize(style)
+    settingsRepository.setAppIconStyle(normalized)
+    _uiState.update { it.copy(appIconStyle = normalized) }
+}
+fun MainViewModel.getSavedAppIconStyle(): String = settingsRepository.getAppIconStyle()
 
 fun MainViewModel.getSavedLanguage(): String = settingsRepository.getLanguage()
 

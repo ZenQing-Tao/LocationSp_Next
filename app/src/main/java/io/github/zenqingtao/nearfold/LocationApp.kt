@@ -5,6 +5,8 @@ import com.amap.api.location.AMapLocationClient
 import com.amap.api.maps.MapsInitializer
 import com.amap.api.services.core.ServiceSettings
 import io.github.zenqingtao.nearfold.di.appModules
+import io.github.zenqingtao.nearfold.util.LauncherIconSwitcher
+import io.github.zenqingtao.nearfold.utils.AppIconStyle
 import io.github.zenqingtao.nearfold.utils.XposedModuleStatus
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -54,6 +56,25 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             androidLogger()
             androidContext(this@LocationApp)
             modules(appModules)
+        }
+
+        // 桌面图标状态自愈：保证「实际启用的别名」与偏好一致。
+        //
+        // 需要这步的场景：
+        // 1. 从没有图标切换功能的旧版本升级——旧版没有这个偏好，默认档已启用，
+        //    这里只是重复设置一次，无副作用；
+        // 2. 用户从备份恢复偏好，但桌面组件状态没跟着恢复；
+        // 3. 极少数 ROM 在应用升级后重置组件启用状态。
+        //
+        // 放在主线程但只做两次 PackageManager 调用，开销可忽略；
+        // 失败也只是图标不切换，不影响启动。
+        try {
+            LauncherIconSwitcher.apply(
+                this,
+                prefs.getString("app_icon_style", null) ?: AppIconStyle.LIGHT
+            )
+        } catch (e: Throwable) {
+            e.printStackTrace()
         }
 
         // Create the config publisher before registering; it observes the current service and rebinds.

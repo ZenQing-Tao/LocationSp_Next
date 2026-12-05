@@ -28,9 +28,13 @@ class SettingsRepository(private val settingsManager: SettingsManager) {
     }
 
     fun getThemeMode(): String = settingsManager.themeMode
-
     fun setThemeMode(value: String) {
         settingsManager.themeMode = value
+    }
+    /** 桌面图标样式：`light`（白底黑线，默认）/ `dark`（黑底白线） */
+    fun getAppIconStyle(): String = settingsManager.appIconStyle
+    fun setAppIconStyle(value: String) {
+        settingsManager.appIconStyle = value
     }
 
     fun getLanguage(): String = settingsManager.language

@@ -715,6 +715,15 @@ Error details: %s</string>
     <string name="theme_mode_dark">Always dark</string>
     <string name="theme_mode_dark_desc">Keep the UI and map dark regardless of the system setting</string>
     <string name="theme_mode_note">This only changes the palette and map style inside this app. It does not modify system settings or affect other apps.</string>
+    <string name="app_icon_title">Launcher icon</string>
+    <string name="app_icon_desc">Pick the launcher icon palette; the home screen refreshes briefly after switching</string>
+    <string name="app_icon_light">Light background</string>
+    <string name="app_icon_light_desc">White background with dark strokes, stands out on light wallpapers (default)</string>
+    <string name="app_icon_dark">Dark background</string>
+    <string name="app_icon_dark_desc">Dark background with white strokes, blends in on dark wallpapers</string>
+    <string name="app_icon_note">This only changes the icon shown on the home screen and in Recents. The status-bar small icon and the App info page icon are read from the system and do not change. If the home screen does not update immediately, go back to it or wait a moment.</string>
+    <string name="app_icon_applied">Icon switched; the home screen will refresh shortly</string>
+    <string name="app_icon_failed">Could not switch the icon; the system may have blocked it</string>
     <!-- Import / export sections -->
     <string name="section_position">Places &amp; Routes</string>
     <string name="section_position_desc">Saved places, routes and collected data</string>

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 深色底图标：默认款，深色背景 + 白色线条 -->
     <color name="ic_launcher_background">#FF101012</color>
+    <!-- 浅色底图标：备选款，白色背景 + 深色线条 -->
+    <color name="ic_launcher_background_light">#FFFFFFFF</color>
 </resources>

@@ -69,6 +69,8 @@ data class AppState(
     val currentLanguage: String = "",
     /** 深色模式偏好：system / light / dark，默认跟随系统 */
     val themeMode: String = io.github.zenqingtao.nearfold.utils.AppThemeMode.SYSTEM,
+    /** 桌面图标样式：light（白底黑线，默认）/ dark（黑底白线） */
+    val appIconStyle: String = io.github.zenqingtao.nearfold.utils.AppIconStyle.LIGHT,
     val hasRootAccess: Boolean = false,
     val rootSolution: RootSolution = RootSolution.AUTO,
     val vendorScheme: VendorScheme = VendorScheme.AUTO,

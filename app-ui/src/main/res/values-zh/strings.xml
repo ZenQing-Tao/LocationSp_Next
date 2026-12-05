@@ -715,6 +715,15 @@
     <string name="theme_mode_dark">始终深色</string>
     <string name="theme_mode_dark_desc">无论系统设置如何，界面与地图保持深色</string>
     <string name="theme_mode_note">此项仅调整应用自身的界面配色与地图底图，不会改动系统设置，也不影响其他应用。</string>
+    <string name="app_icon_title">桌面图标</string>
+    <string name="app_icon_desc">选择桌面图标的配色，切换后桌面会稍作刷新</string>
+    <string name="app_icon_light">白底黑线</string>
+    <string name="app_icon_light_desc">白色背景配深色线条，浅色桌面下更醒目（默认）</string>
+    <string name="app_icon_dark">黑底白线</string>
+    <string name="app_icon_dark_desc">深色背景配白色线条，深色桌面下更协调</string>
+    <string name="app_icon_note">此项只改变桌面与最近任务里显示的图标。通知栏小图标与应用信息页的图标由系统统一读取，不随此项变化。切换后若桌面未立即更新，返回桌面或稍等片刻即可。</string>
+    <string name="app_icon_applied">图标已切换，桌面稍后刷新</string>
+    <string name="app_icon_failed">图标切换未生效，可能受系统限制</string>
     <!-- 导入导出分组 -->
     <string name="section_position">位置与路线</string>
     <string name="section_position_desc">收藏点位、保存路线与采集数据</string>

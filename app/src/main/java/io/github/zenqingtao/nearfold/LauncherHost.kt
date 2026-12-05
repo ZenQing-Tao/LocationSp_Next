@@ -34,7 +34,7 @@ import io.github.zenqingtao.nearfold.viewmodel.MainViewModel
 import io.github.zenqingtao.nearfold.viewmodel.getSavedLanguage
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class MainActivity : ComponentActivity() {
+class LauncherHost : ComponentActivity() {
     private val viewModel: MainViewModel by viewModel()
 
     override fun attachBaseContext(newBase: Context) {
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(
-                LocalActivityResultRegistryOwner provides this@MainActivity
+                LocalActivityResultRegistryOwner provides this@LauncherHost
             ) {
                 val uiState by viewModel.uiState.collectAsState()
                 // 顶部配色只关心「是否深色」，由偏好与系统状态共同决定

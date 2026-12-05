@@ -52,6 +52,15 @@ class SettingsManager(context: Context) {
             AppThemeMode.all().firstOrNull { it == raw } ?: AppThemeMode.SYSTEM
         }
         set(value) = prefs.edit().putString("theme_mode", value).apply()
+    /**
+     * 桌面图标样式偏好：`light`（白底黑线，默认）/ `dark`（黑底白线）。
+     *
+     * 读取时做容错：历史版本没有这个键，返回默认值；出现未知值时同样
+     * 回落默认，避免 manifest 里两个别名都对不上导致桌面没有图标。
+     */
+    var appIconStyle: String
+        get() = AppIconStyle.normalize(prefs.getString("app_icon_style", null))
+        set(value) = prefs.edit().putString("app_icon_style", AppIconStyle.normalize(value)).apply()
 
     var isLanguageSet: Boolean
         get() = prefs.getBoolean("is_language_set", false)
