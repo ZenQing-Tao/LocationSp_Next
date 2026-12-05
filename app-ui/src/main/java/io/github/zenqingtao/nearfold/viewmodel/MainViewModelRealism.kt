@@ -10,6 +10,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.lifecycle.viewModelScope
 import io.github.zenqingtao.nearfold.data.model.GaitRecordingState
+import io.github.zenqingtao.nearfold.data.model.MapPickMode
 import io.github.zenqingtao.nearfold.utils.AccelSample
 import io.github.zenqingtao.nearfold.utils.GaitTemplate
 import io.github.zenqingtao.nearfold.utils.MotionRealism
@@ -89,6 +90,19 @@ internal fun MainViewModel.deleteGaitTemplate() {
 internal fun MainViewModel.setKeepLastMapPosition(enabled: Boolean) {
     settingsRepository.keepLastMapPosition = enabled
     _uiState.update { it.copy(keepLastMapPosition = enabled) }
+}
+
+/**
+ * 切换地图选点方式（视觉中心 / 点击）。
+ *
+ * 只改状态与持久化，不动地图本身：
+ * - 切到 [MapPickMode.CENTER] 时由界面向地图请求清掉点击标记；
+ * - 切到 [MapPickMode.TAP] 时不清除当前坐标，用户上一次选的点继续有效。
+ */
+internal fun MainViewModel.setMapPickMode(mode: MapPickMode) {
+    if (_uiState.value.mapPickMode == mode) return
+    settingsRepository.mapPickMode = mode
+    _uiState.update { it.copy(mapPickMode = mode) }
 }
 
 private const val GAIT_COUNTDOWN_SEC = 5

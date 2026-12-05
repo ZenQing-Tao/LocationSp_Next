@@ -616,6 +616,8 @@ fun LocationTab(
             onMapTypeSelected = viewModel::setMapType,
             currentMapEngine = uiState.mapEngine,
             onMapEngineSelected = viewModel::setMapEngine,
+            currentPickMode = uiState.mapPickMode,
+            onPickModeSelected = { viewModel.setMapPickMode(it) },
             onDismiss = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(false)) }
         )
     }

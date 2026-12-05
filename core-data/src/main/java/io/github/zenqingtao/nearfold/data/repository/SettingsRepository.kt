@@ -2,6 +2,7 @@ package io.github.zenqingtao.nearfold.data.repository
 
 import io.github.zenqingtao.nearfold.data.model.SavedLocation
 import io.github.zenqingtao.nearfold.data.model.SavedRoute
+import io.github.zenqingtao.nearfold.data.model.MapPickMode
 import io.github.zenqingtao.nearfold.utils.SettingsManager
 
 class SettingsRepository(private val settingsManager: SettingsManager) {
@@ -259,6 +260,18 @@ class SettingsRepository(private val settingsManager: SettingsManager) {
         get() = settingsManager.keepLastMapPosition
         set(value) {
             settingsManager.keepLastMapPosition = value
+        }
+
+    /**
+     * 地图选点方式：视觉中心（拖动地图取中心点）或点击（点哪里取哪里）。
+     *
+     * 默认 [MapPickMode.CENTER]，与 3.3.0 之前完全一致；
+     * 存储值是枚举的 `name`，未知历史值由 [MapPickMode.fromName] 回落。
+     */
+    var mapPickMode: MapPickMode
+        get() = MapPickMode.fromName(settingsManager.mapPickMode)
+        set(value) {
+            settingsManager.mapPickMode = value.name
         }
 
     /**

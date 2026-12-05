@@ -59,6 +59,25 @@ interface AppMapController {
     val cameraTargetLng: Double?
     fun setOnCameraChangeListener(onFinish: (lat: Double, lng: Double) -> Unit)
     fun setOnCameraMoveListener(onMove: (lat: Double, lng: Double) -> Unit)
+
+    /**
+     * 注册「点击地图」回调，坐标为 GCJ-02。
+     *
+     * 只在点击选点模式下由界面派发选点；视觉中心模式下此回调仍然会被调用，
+     * 但界面层会忽略它——是否拦截由调用方按模式决定，引擎不做判断。
+     */
+    fun setOnMapClickListener(onClick: (lat: Double, lng: Double) -> Unit)
+
+    /**
+     * 设置/清除「点击选点」的位置标记。
+     *
+     * 传 `null` 表示只清除本方法此前打的那一个标记，**不影响**其它叠加物
+     * （路线折线、圆、起终点 marker 等）。
+     *
+     * 刻意不提供「清空全部」语义：地图上另有 [clear]，它会连路线一起抹掉，
+     * 在切换选点模式时调用会把路线页的成果一并销毁。
+     */
+    fun setPickMarker(lat: Double?, lng: Double?)
     fun disableUiControls()
     fun setMapType(type: AppMapType)
     fun setDarkMode(isDark: Boolean, context: android.content.Context)

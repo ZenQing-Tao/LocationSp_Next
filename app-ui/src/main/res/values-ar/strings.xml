@@ -321,6 +321,10 @@
     <string name="layers_and_engine_title">إعدادات الطبقات ومحرك الخرائط</string>
     <string name="layers_and_engine_desc">اختيار نمط عرض الخريطة ومحرك الخرائط</string>
     <string name="map_engine_service">خدمة محرك الخرائط</string>
+    <string name="map_pick_mode_section">طريقة اختيار الموقع</string>
+    <string name="map_pick_mode_center">الاختيار من مركز الشاشة</string>
+    <string name="map_pick_mode_tap">الاختيار بالنقر</string>
+    <string name="map_pick_mode_hint">مركز الشاشة: حرّك الخريطة، وتُختار النقطة الواقعة في وسط الشاشة. النقر: انقر على أي موضع في الخريطة، والتحريك يغيّر مجال العرض فقط.</string>
     <string name="auto_match">مطابقة تلقائية</string>
     <string name="local_collected_points_format">إجمالي %d نقطة تجميع محلية</string>
     <string name="search_remark_coord_hint">البحث في الملاحظات أو الأماكن أو الإحداثيات...</string>

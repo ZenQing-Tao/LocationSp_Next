@@ -456,6 +456,10 @@
     <string name="layers_and_engine_title">图层与引擎设置</string>
     <string name="layers_and_engine_desc">选择地图渲染样式与底层地图引擎</string>
     <string name="map_engine_service">地图引擎服务</string>
+    <string name="map_pick_mode_section">选点方式</string>
+    <string name="map_pick_mode_center">视觉中心选点</string>
+    <string name="map_pick_mode_tap">点击选点</string>
+    <string name="map_pick_mode_hint">视觉中心：拖动地图，屏幕中心的点即选点。点击：直接点地图上的位置，拖动只平移视野。</string>
     <string name="auto_match">自动匹配</string>
     <string name="local_collected_points_format">共 %d 个本地采集点位</string>
     <string name="search_remark_coord_hint">搜索备注、地点或经纬度坐标...</string>

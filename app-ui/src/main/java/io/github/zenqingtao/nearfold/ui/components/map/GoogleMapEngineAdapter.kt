@@ -179,8 +179,19 @@ class GMapControllerImpl(
 
     private var cameraFinishListener: ((Double, Double) -> Unit)? = null
     private var cameraMoveListener: ((Double, Double) -> Unit)? = null
+    private var mapClickListener: ((Double, Double) -> Unit)? = null
+
+    /** 「点击选点」位置标记，独立于路线叠加物。 */
+    private var pickMarker: com.google.android.gms.maps.model.Marker? = null
+    private var pickMarkerLat: Double? = null
+    private var pickMarkerLng: Double? = null
 
     init {
+        map.setOnMapClickListener { latLng ->
+            // 与该文件 camera 回调保持同一口径：SDK 是 WGS-84，对上转成 GCJ-02
+            val gcj = wgs84ToGcj02(latLng.latitude, latLng.longitude)
+            mapClickListener?.invoke(gcj.first, gcj.second)
+        }
         map.setOnCameraMoveListener {
             val target = map.cameraPosition?.target
             if (target != null) {
@@ -203,6 +214,31 @@ class GMapControllerImpl(
 
     override fun setOnCameraMoveListener(onMove: (lat: Double, lng: Double) -> Unit) {
         cameraMoveListener = onMove
+    }
+
+    override fun setOnMapClickListener(onClick: (lat: Double, lng: Double) -> Unit) {
+        mapClickListener = onClick
+    }
+
+    override fun setPickMarker(lat: Double?, lng: Double?) {
+        runCatching { pickMarker?.remove() }
+        pickMarker = null
+        pickMarkerLat = null
+        pickMarkerLng = null
+        if (lat == null || lng == null) return
+        // Google SDK 是 WGS-84，与 camera 回调同口径：先 GCJ-02 → WGS-84 再落到图上
+        val wgs = gcj02ToWgs84(lat, lng)
+        runCatching {
+            val bitmap = GaodeMarkerHelper.getMarkerBitmap(context, "", MarkerType.DEFAULT)
+            pickMarker = map.addMarker(
+                GMarkerOptions()
+                    .position(GLatLng(wgs.first, wgs.second))
+                    .icon(GBitmapDescriptorFactory.fromBitmap(bitmap))
+                    .anchor(0.5f, 0.9f)
+            )
+            pickMarkerLat = lat
+            pickMarkerLng = lng
+        }
     }
 
     override fun disableUiControls() {

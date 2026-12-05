@@ -151,6 +151,12 @@ class AMapControllerImpl(
 
     private var cameraFinishListener: ((Double, Double) -> Unit)? = null
     private var cameraMoveListener: ((Double, Double) -> Unit)? = null
+    private var mapClickListener: ((Double, Double) -> Unit)? = null
+
+    /** 「点击选点」位置标记，独立于 [clear] 管理的那些叠加物。 */
+    private var pickMarker: com.amap.api.maps.model.Marker? = null
+    private var pickMarkerLat: Double? = null
+    private var pickMarkerLng: Double? = null
 
     init {
         map.setOnCameraChangeListener(object : AMap.OnCameraChangeListener {
@@ -162,6 +168,11 @@ class AMapControllerImpl(
                 p0?.target?.let { cameraFinishListener?.invoke(it.latitude, it.longitude) }
             }
         })
+        // 高德地图原生坐标系就是 GCJ-02，与上层存储口径一致，直接透传不做转换。
+        // 这一点必须与该文件的 camera 回调写法保持一致，否则两种选点模式会落到不同位置。
+        map.setOnMapClickListener { latLng ->
+            mapClickListener?.invoke(latLng.latitude, latLng.longitude)
+        }
     }
 
     override fun setOnCameraChangeListener(onFinish: (lat: Double, lng: Double) -> Unit) {
@@ -170,6 +181,30 @@ class AMapControllerImpl(
 
     override fun setOnCameraMoveListener(onMove: (lat: Double, lng: Double) -> Unit) {
         cameraMoveListener = onMove
+    }
+
+    override fun setOnMapClickListener(onClick: (lat: Double, lng: Double) -> Unit) {
+        mapClickListener = onClick
+    }
+
+    override fun setPickMarker(lat: Double?, lng: Double?) {
+        runCatching { pickMarker?.remove() }
+        pickMarker = null
+        pickMarkerLat = null
+        pickMarkerLng = null
+        if (lat == null || lng == null) return
+        // 高德原生 GCJ-02，与 drawMarker/addMarker 的写法一致，不做转换
+        runCatching {
+            val bitmap = GaodeMarkerHelper.getMarkerBitmap(context, "", MarkerType.DEFAULT)
+            pickMarker = map.addMarker(
+                AMapMarkerOptions()
+                    .position(AMapLatLng(lat, lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(bitmap))
+                    .anchor(0.5f, 0.9f)
+            )
+            pickMarkerLat = lat
+            pickMarkerLng = lng
+        }
     }
 
     override fun disableUiControls() {

@@ -114,6 +114,12 @@ data class AppState(
     val useGaitTemplate: Boolean = false,
     val gaitRecording: GaitRecordingState = GaitRecordingState.Idle,
     val keepLastMapPosition: Boolean = true,
+
+    /**
+     * 地图选点方式。默认 [MapPickMode.CENTER]（视觉中心），
+     * 与 3.3.0 之前的行为一致，升级用户无感知。
+     */
+    val mapPickMode: MapPickMode = MapPickMode.CENTER,
     val isTestingRootSetup: Boolean = false,
     val rootSetupTestResult: RootSetupTestResult? = null,
     val isRestartingHookedApps: Boolean = false,

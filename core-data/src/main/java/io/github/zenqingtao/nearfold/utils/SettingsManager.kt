@@ -233,6 +233,18 @@ class SettingsManager(context: Context) {
         get() = prefs.getBoolean("keep_last_map_position", true)
         set(value) = prefs.edit().putBoolean("keep_last_map_position", value).apply()
 
+    /**
+     * 地图选点方式（`MapPickMode.name`）。
+     *
+     * 默认 `CENTER`（视觉中心选点），与 3.3.0 之前的行为完全一致。
+     * 读取时对未知历史值容错回落 `CENTER`，避免损坏的存储让选点功能失效。
+     */
+    var mapPickMode: String
+        get() = prefs.getString("map_pick_mode", "CENTER")?.let { raw ->
+            if (raw == "CENTER" || raw == "TAP") raw else "CENTER"
+        } ?: "CENTER"
+        set(value) = prefs.edit().putString("map_pick_mode", value).apply()
+
     var lastMapLat: String
         get() = prefs.getString("last_map_lat", "") ?: ""
         set(value) = prefs.edit().putString("last_map_lat", value).apply()

@@ -280,10 +280,12 @@ fun ScannerMapScreen(
 
     if (showMapTypeDialog) {
         MapTypeDialog(
-            currentMapType = uiState.mapType,
+currentMapType = uiState.mapType,
             onMapTypeSelected = { viewModel.setMapType(it) },
             currentMapEngine = uiState.mapEngine,
             onMapEngineSelected = { viewModel.setMapEngine(it) },
+            currentPickMode = uiState.mapPickMode,
+            onPickModeSelected = { viewModel.setMapPickMode(it) },
             onDismiss = { showMapTypeDialog = false }
         )
     }

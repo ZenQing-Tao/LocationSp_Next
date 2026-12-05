@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import io.github.zenqingtao.nearfold.ui.BuildConfig
 import io.github.zenqingtao.nearfold.ui.R
 import io.github.zenqingtao.nearfold.data.model.AppState
+import io.github.zenqingtao.nearfold.data.model.MapPickMode
 import io.github.zenqingtao.nearfold.ui.components.AppMapController
 import io.github.zenqingtao.nearfold.ui.components.AppMapView
 import io.github.zenqingtao.nearfold.ui.liquid.AndroidFloatingBottomBar
@@ -90,6 +91,9 @@ fun MainScaffoldScreen(
     var activeSubScreen by remember { mutableStateOf(MainSubScreen.None) }
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     val currentSelectedTab by rememberUpdatedState(selectedTab)
+    // 选点模式会在弹窗里随时切换，而三个地图监听器是长期存活的闭包，
+    // 直接读 uiState.mapPickMode 会拿到注册那一刻的旧值，必须走 rememberUpdatedState。
+    val currentPickMode by rememberUpdatedState(uiState.mapPickMode)
     val isDark = isSystemInDarkTheme()
     val updateViewModel: UpdateViewModel = koinViewModel()
 
@@ -222,7 +226,11 @@ fun MainScaffoldScreen(
                             controller.moveCamera(initLat, initLng, 15f)
 
                             controller.setOnCameraChangeListener { lat, lng ->
-                                if (currentSelectedTab == BottomTab.Location.ordinal) {
+                                // 只有「视觉中心选点」模式才由相机停稳来确认选点。
+                                // 点击模式下拖动/缩放只改变视野，不该改动已选坐标。
+                                if (currentSelectedTab == BottomTab.Location.ordinal &&
+                                    currentPickMode == MapPickMode.CENTER
+                                ) {
                                     viewModel.handleSpoofingIntent(
                                         SpoofingIntent.ConfirmMapPoint(
                                             lat,
@@ -232,9 +240,26 @@ fun MainScaffoldScreen(
                                 }
                             }
                             controller.setOnCameraMoveListener { lat, lng ->
-                                if (currentSelectedTab == BottomTab.Location.ordinal) {
+                                // 同上：拖动过程中的高频选点更新只属于视觉中心模式
+                                if (currentSelectedTab == BottomTab.Location.ordinal &&
+                                    currentPickMode == MapPickMode.CENTER
+                                ) {
                                     viewModel.handleSpoofingIntent(
                                         SpoofingIntent.MapPointMoved(
+                                            lat,
+                                            lng
+                                        )
+                                    )
+                                }
+                            }
+                            controller.setOnMapClickListener { lat, lng ->
+                                // 点击选点：点哪里选哪里。只在定位页且点击模式下生效，
+                                // 避免在路线页点地图时把首页的目标坐标改掉。
+                                if (currentSelectedTab == BottomTab.Location.ordinal &&
+                                    currentPickMode == MapPickMode.TAP
+                                ) {
+                                    viewModel.handleSpoofingIntent(
+                                        SpoofingIntent.ConfirmMapPoint(
                                             lat,
                                             lng
                                         )
@@ -244,9 +269,11 @@ fun MainScaffoldScreen(
                         }
                     )
 
-                    // 定位选点十字准心（仅在定位 Tab 显示）
+                    // 定位选点十字准心（仅在定位 Tab 且视觉中心模式显示）
+                    // 点击模式下选点靠用户手指位置，准心反而会误导「中心就是选点」，
+                    // 所以这里随模式一起隐藏。
                     AnimatedVisibility(
-                        visible = selectedTab == 0,
+                        visible = selectedTab == 0 && uiState.mapPickMode == MapPickMode.CENTER,
                         modifier = Modifier.align(Alignment.Center)
                     ) {
                         Icon(
@@ -257,6 +284,31 @@ fun MainScaffoldScreen(
                                 .size(36.dp)
                                 .padding(bottom = 16.dp)
                         )
+                    }
+                }
+
+                // 点击选点标记的同步。
+                //
+                // 只在「点击模式 + 定位页 + 已有确认点」时显示标记；
+                // 其余情况（切回视觉中心、切到其它 Tab、从未选点）一律清除。
+                //
+                // 注意这里调的是 setPickMarker 而不是 clear()：
+                // clear() 会连路线页的折线/圆一起抹掉，那是用户成果。
+                LaunchedEffect(
+                    uiState.mapPickMode,
+                    uiState.mapConfirmedPoint,
+                    selectedTab,
+                    mapController
+                ) {
+                    val controller = mapController ?: return@LaunchedEffect
+                    val point = uiState.mapConfirmedPoint
+                    val shouldShow = uiState.mapPickMode == MapPickMode.TAP &&
+                            selectedTab == BottomTab.Location.ordinal &&
+                            point != null
+                    if (shouldShow) {
+                        controller.setPickMarker(point!!.first, point!!.second)
+                    } else {
+                        controller.setPickMarker(null, null)
                     }
                 }
 

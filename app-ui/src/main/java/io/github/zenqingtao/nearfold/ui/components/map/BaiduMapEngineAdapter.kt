@@ -195,8 +195,21 @@ class BaiduMapControllerImpl(
 
     private var cameraFinishListener: ((Double, Double) -> Unit)? = null
     private var cameraMoveListener: ((Double, Double) -> Unit)? = null
+    private var mapClickListener: ((Double, Double) -> Unit)? = null
+
+    /** 「点击选点」位置标记，独立于路线叠加物。 */
+    private var pickMarker: com.baidu.mapapi.map.Marker? = null
+    private var pickMarkerLat: Double? = null
+    private var pickMarkerLng: Double? = null
 
     init {
+        map.setOnMapClickListener { latLng ->
+            // 与该文件 camera 回调保持同一口径（本引擎两条路径都是直接透传，不做坐标系转换）。
+            // 注意：百度 SDK 原生是 BD-09LL，直接塞 GCJ-02 理论上会有偏移，
+            // 但这是本文件既有的全局约定，此处刻意不单独修正——
+            // 单独修正会让「点击选点」与「视觉中心选点」落到不同位置，比统一偏移更难排查。
+            mapClickListener?.invoke(latLng.latitude, latLng.longitude)
+        }
         map.setOnMapStatusChangeListener(object :
             BaiduMap.OnMapStatusChangeListener {
             private var lastReason: Int = 0
@@ -229,6 +242,33 @@ class BaiduMapControllerImpl(
 
     override fun setOnCameraMoveListener(onMove: (lat: Double, lng: Double) -> Unit) {
         cameraMoveListener = onMove
+    }
+
+    override fun setOnMapClickListener(onClick: (lat: Double, lng: Double) -> Unit) {
+        mapClickListener = onClick
+    }
+
+    override fun setPickMarker(lat: Double?, lng: Double?) {
+        runCatching { pickMarker?.remove() }
+        pickMarker = null
+        pickMarkerLat = null
+        pickMarkerLng = null
+        if (lat == null || lng == null) return
+        // 与 addMarker 相同：直接使用传入坐标，不做转换（本文件全局约定）
+        runCatching {
+            val bitmap = GaodeMarkerHelper.getMarkerBitmap(context, "", MarkerType.DEFAULT)
+            val descriptor = com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(bitmap)
+            pickMarker = map.addOverlay(
+                com.baidu.mapapi.map.MarkerOptions()
+                    .position(LatLng(lat, lng))
+                    .icon(descriptor)
+                    .anchor(0.5f, 0.9f)
+            ) as? com.baidu.mapapi.map.Marker
+            if (pickMarker != null) {
+                pickMarkerLat = lat
+                pickMarkerLng = lng
+            }
+        }
     }
 
     override fun disableUiControls() {

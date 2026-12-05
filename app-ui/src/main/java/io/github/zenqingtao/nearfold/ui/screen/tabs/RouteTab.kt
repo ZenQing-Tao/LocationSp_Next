@@ -674,6 +674,8 @@ fun RouteTab(
             onMapTypeSelected = { viewModel.setMapType(it) },
             currentMapEngine = uiState.mapEngine,
             onMapEngineSelected = { viewModel.setMapEngine(it) },
+            currentPickMode = uiState.mapPickMode,
+            onPickModeSelected = { viewModel.setMapPickMode(it) },
             onDismiss = { showMapTypeDialog = false }
         )
     }

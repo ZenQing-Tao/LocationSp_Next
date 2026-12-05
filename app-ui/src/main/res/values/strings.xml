@@ -457,6 +457,10 @@
     <string name="layers_and_engine_title">Layers &amp; Map Engine</string>
     <string name="layers_and_engine_desc">Select map rendering style and underlying engine</string>
     <string name="map_engine_service">Map Engine Service</string>
+    <string name="map_pick_mode_section">Pick Mode</string>
+    <string name="map_pick_mode_center">Center Pick</string>
+    <string name="map_pick_mode_tap">Tap to Pick</string>
+    <string name="map_pick_mode_hint">Center pick: drag the map, and the point at the screen center is selected. Tap to pick: tap any location on the map; dragging only pans the view.</string>
     <string name="auto_match">Auto Match</string>
     <string name="local_collected_points_format">%d local collection points total</string>
     <string name="search_remark_coord_hint">Search remark, place, or coordinates...</string>

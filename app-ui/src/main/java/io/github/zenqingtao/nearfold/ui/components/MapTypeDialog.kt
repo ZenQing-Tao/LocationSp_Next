@@ -22,6 +22,7 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.zenqingtao.nearfold.ui.R
 import io.github.zenqingtao.nearfold.data.model.AppMapType
 import io.github.zenqingtao.nearfold.data.model.MapEngine
+import io.github.zenqingtao.nearfold.data.model.MapPickMode
 import io.github.zenqingtao.nearfold.ui.theme.AccentBlue
 
 @Composable
@@ -30,6 +31,8 @@ fun MapTypeDialog(
     onMapTypeSelected: (AppMapType) -> Unit,
     currentMapEngine: MapEngine,
     onMapEngineSelected: (MapEngine) -> Unit,
+    currentPickMode: MapPickMode,
+    onPickModeSelected: (MapPickMode) -> Unit,
     onDismiss: () -> Unit
 ) {
     Dialog(
@@ -195,6 +198,48 @@ fun MapTypeDialog(
                         }
                         Spacer(Modifier.height(8.dp))
                     }
+                }
+
+                Spacer(Modifier.height(4.dp))
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+
+                // 选点方式
+                //
+                // 刻意不在这里调用 onDismiss：选点方式是高频切换项，
+                // 用户可能想对比两种模式，或接着调地图图层/引擎，关掉弹窗会逼他再点开一次。
+                // 地图图层与引擎保持原有的「选完即关闭」不变。
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(R.string.map_pick_mode_section),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        MiuixTypeOptionCard(
+                            title = stringResource(R.string.map_pick_mode_center),
+                            icon = Icons.Rounded.CenterFocusStrong,
+                            isSelected = currentPickMode == MapPickMode.CENTER,
+                            onClick = { onPickModeSelected(MapPickMode.CENTER) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        MiuixTypeOptionCard(
+                            title = stringResource(R.string.map_pick_mode_tap),
+                            icon = Icons.Rounded.TouchApp,
+                            isSelected = currentPickMode == MapPickMode.TAP,
+                            onClick = { onPickModeSelected(MapPickMode.TAP) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.map_pick_mode_hint),
+                        fontSize = 11.5.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
                 }
 
                 Spacer(Modifier.height(4.dp))

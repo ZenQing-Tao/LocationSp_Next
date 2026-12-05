@@ -98,6 +98,18 @@ class MapLibreControllerImpl(
 
     private var cameraFinishListener: ((Double, Double) -> Unit)? = null
     private var cameraMoveListener: ((Double, Double) -> Unit)? = null
+    private var mapClickListener: ((Double, Double) -> Unit)? = null
+
+    /**
+     * 「点击选点」位置标记，与 [markerSpecs] 分开管理。
+     *
+     * 单独持有而不进 [markerSpecs] 的原因：那个列表是「用户成果」（起终点、路线点），
+     * 会随 setStyle 重建；而点击标记是临时指示，切回视觉中心模式就该消失。
+     * 两者混在一起的话，清点击标记时容易连用户成果一起误删。
+     */
+    private var pickMarker: Marker? = null
+    private var pickMarkerLat: Double? = null
+    private var pickMarkerLng: Double? = null
 
     init {
         map.addOnCameraMoveListener {
@@ -109,6 +121,14 @@ class MapLibreControllerImpl(
             val target = map.cameraPosition.target ?: return@addOnCameraIdleListener
             val gcj = wgs84ToGcj02(target.latitude, target.longitude)
             cameraFinishListener?.invoke(gcj.first, gcj.second)
+        }
+        // 地图坐标系是 WGS-84，对上统一用 GCJ-02，与 camera 回调保持同一口径，
+        // 这样「点击选点」和「视觉中心选点」在屏幕上落到同一点时坐标完全相等。
+        map.addOnMapClickListener { latLng ->
+            val gcj = wgs84ToGcj02(latLng.latitude, latLng.longitude)
+            mapClickListener?.invoke(gcj.first, gcj.second)
+            // 返回 true 表示事件已消费，避免后续其它监听重复处理
+            true
         }
     }
 
@@ -320,6 +340,32 @@ class MapLibreControllerImpl(
 
     override fun setOnCameraMoveListener(onMove: (lat: Double, lng: Double) -> Unit) {
         cameraMoveListener = onMove
+    }
+
+    override fun setOnMapClickListener(onClick: (lat: Double, lng: Double) -> Unit) {
+        mapClickListener = onClick
+    }
+
+    override fun setPickMarker(lat: Double?, lng: Double?) {
+        // 先移除旧标记。用 runCatching 包住：style 重建过的 marker 再 remove 会抛异常，
+        // 但那种情况下它本来就不在屏幕上了，忽略即可。
+        runCatching { pickMarker?.remove() }
+        pickMarker = null
+        pickMarkerLat = null
+        pickMarkerLng = null
+        if (lat == null || lng == null) return
+        // 与 drawMarker 同一套坐标转换，保证标记落在与点击处一致的位置
+        val wgs = gcj02ToWgs84(lat, lng)
+        runCatching {
+            val bitmap = GaodeMarkerHelper.getMarkerBitmap(context, "", MarkerType.DEFAULT)
+            pickMarker = map.addMarker(
+                MarkerOptions()
+                    .position(LatLng(wgs.first, wgs.second))
+                    .icon(IconFactory.getInstance(context).fromBitmap(bitmap))
+            )
+            pickMarkerLat = lat
+            pickMarkerLng = lng
+        }
     }
 
     override fun disableUiControls() {
