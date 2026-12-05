@@ -10,9 +10,15 @@ on:
 permissions:
   contents: write # 允许 GITHUB_TOKEN 创建 Release 和 Tag
 
+# 同一分支重复触发时取消旧构建，避免两个 Release 流程并发写 Tag。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
