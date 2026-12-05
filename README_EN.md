@@ -17,11 +17,20 @@ Android system-level location and wireless-environment simulation framework base
   <img src="docs/images/app_icon.png" width="128" alt="Nearfold app icon">
 </p>
 <p align="center"><sub>Icon inspired by the 「缩地青符」 (Shrink-Earth Talisman).</sub></p>
-<p align="center"><strong>Stand still, travel a thousand miles.</strong></p>
+<p align="center"><strong>Shrink the earth to an inch; travel a thousand miles a day.</strong></p>
 
-**Nearfold** = *near* + *fold* — "fold what is far into what is near", the English rendering of the Chinese notion 缩地 ("shrinking the earth", rendered here as 近地折叠).
+**Nearfold** = *near* + *fold* — "fold what is far into what is near", the English rendering of the Chinese notion 缩地 ("shrinking the earth").
+The Chinese name is **近地折叠**.
 The icon is inspired by the 缩地青符 (Shrink-Earth Talisman). This project uses that image strictly for **authorized, controlled location testing**.
 
+
+## Contents
+
+- [Provenance & License](#provenance--license) · [Differences from upstream](#differences-from-upstream) · [Features](#features)
+- [Requirements](#requirements) · [Install](#install) · [Map & search configuration](#map--search-configuration)
+- [Data & Privacy](#data--privacy) · [Build](#build) · [FAQ](#faq)
+- [Disclaimer & Acceptable Use](#disclaimer--acceptable-use)
+- [Credits & License](#credits--license) · [Contributing](#contributing) · [Feedback](#feedback)
 
 ---
 
@@ -54,7 +63,31 @@ The icon is inspired by the 缩地青符 (Shrink-Earth Talisman). This project u
 
 ---
 
+## Features
+
+- **Location & physics simulation**: switchable engines (OSM / AMap / Baidu / Google); automatic WGS-84 / GCJ-02 / BD-09 handling; Ornstein-Uhlenbeck position jitter, gait lateral sway, road-network snapping with traffic-light waits, damped floating joystick.
+- **Radio & sensor simulation**: Wi-Fi scan and connection state, 2G–5G NR cells, BLE beacons, GNSS constellation with NMEA sentences, pedometer/cadence coupling.
+- **Route simulation**: multi-point path planning, stepless speed adjustment, real road-network snapping; loop and manual run modes.
+- **Motion realism**: random intensity, speed fluctuation, per-kilometre pace curve, fatigue decay and first-kilometre bias — all adjustable and carried over with a data package.
+- **Coordinate-system mapping**: stored internally as GCJ-02, converted per engine; you can force a specific system per target app.
+- **Import / export**: places and routes, map configuration, cruise speed and motion realism can be exported and imported by section for easy device migration. API keys and the personal gait template are separate items, unchecked by default.
+
+> This project makes no promise and provides no capability to bypass any third-party risk control, anti-fraud or detection mechanism. The relevant code exists solely for studying Android system interfaces and the location pipeline.
+
+---
+
+## Requirements
+
+- Android 8.0+ (minSdk 26); Android 12 or newer recommended;
+- Root: KernelSU / APatch / Magisk;
+- LSPosed (libxposed API 102+);
+- Enable the module in LSPosed and select its scope on first use.
+
+---
+
 ## Install
+
+Download the appropriate variant from [Releases](../../releases):
 
 | Variant | Scope |
 | --- | --- |
@@ -102,7 +135,6 @@ Without any key the app still works: OSM basemap + Photon search (falls back to 
 
 > The built-in services are community-run public instances; the daily cap exists to avoid overloading them, not to drive any purchase. This project offers no paid quota or subscription.
 
-
 ### Map attribution
 
 - Base map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, vector tiles and styles by [OpenFreeMap](https://openfreemap.org/) (no key, no quota);
@@ -110,6 +142,21 @@ Without any key the app still works: OSM basemap + Photon search (falls back to 
 - Follow each provider's attribution and terms when using AMap / Baidu / Google.
 
 Attribution must not be removed or hidden.
+
+---
+
+## Data & Privacy
+
+- While running, the app reads environment data **locally**: Wi-Fi scan results (SSID / BSSID / RSSI), cellular cells (including 5G NR), BLE beacons, sensors and location, so that the simulated environment stays self-consistent.
+- This data is stored **only on your device** (app-private database) and is **never uploaded**; the project has no backend server.
+- **Exported packages are in your hands.** Export files contain places, routes and settings; the "API keys" and "personal gait template" items are sensitive and unchecked by default. If you deliberately check them and share the file, you are disclosing that content voluntarily — assess the risk yourself.
+- Network requests happen only when you use the corresponding feature:
+  - map tiles: OpenFreeMap (default) / Esri (satellite) / a tile source you configure;
+  - place search: Photon (default) / Nominatim (fallback) — fixed User-Agent, 1 req/s throttle, 8 searches/day cap; results cached locally only;
+  - cloud environment data: WiGLE / OpenCellID (**only if you supply your own token**);
+  - update check: GitHub API.
+- Uninstalling the app removes all local data; you can also export or clear it from the app's data import/export screen.
+- This project does not implement any environment-data upload or crowdsourcing. If you add such features in a fork, you are collecting other people's data and must comply with applicable privacy laws yourself.
 
 ---
 
@@ -123,70 +170,106 @@ cp local.yml.example local.yml          # optional: your own keys
 ./gradlew :app:assembleGlobalDebug
 ```
 
+CI:
+
+| Workflow | Trigger | Purpose |
+| --- | --- | --- |
+| `.github/workflows/build-debug-apk.yml` | Manual (`workflow_dispatch`) | Produces installable debug APKs; requires no secrets |
+| `.github/workflows/release.yml` | Push to `main` / `master` with a version bump, or manual | Builds with `KEYSTORE_*` secrets, signed for release |
+
 ---
 
-## Data & Privacy
+## FAQ
 
-- While running, the app reads environment data **locally**: Wi-Fi scan results (SSID / BSSID / RSSI), cellular cells (including 5G NR), BLE beacons, sensors and location, so that the simulated environment stays self-consistent.
-- This data is stored **only on your device** (app-private database) and is **never uploaded**; the project has no backend server.
-- Network requests happen only when you use the corresponding feature:
-  - map tiles: OpenFreeMap (default) / Esri (satellite) / a tile source you configure;
-- place search: Photon (default) / Nominatim (fallback) — fixed User-Agent, 1 req/s throttle, 8 searches/day cap; results cached locally only;
-  - cloud environment data: WiGLE / OpenCellID (**only if you supply your own token**);
-  - update check: GitHub API.
-- Uninstalling the app removes all local data; you can also export or clear it from the app's data import/export screen.
-- This project does not implement any environment-data upload or crowdsourcing. If you add such features in a fork, you are collecting other people's data and must comply with applicable privacy laws yourself.
+**Map stays blank?**
+The default basemap uses OpenFreeMap vector tiles. If it stays blank, make sure `tiles.openfreemap.org` is reachable, or switch to the AMap engine in settings (your own key, bound to the current package name and signature).
+
+**In dark mode the map takes a moment to appear?**
+The dark style has more layers, so first-time shader compilation is slower than in light mode. A progress hint is shown while loading and dismisses as soon as the style is ready and the first frame has been rendered; if it is still not ready after 2.5 seconds the hint also dismisses, so it never keeps covering the map.
+
+**Search says "quota exhausted"?**
+AMap search is metered per key. Use your own key and avoid sharing it.
+
+**Search says "daily free searches reached"?**
+The built-in search services (Photon / Nominatim) allow up to 8 searches per device per day to avoid overloading public instances. For more, set a custom search endpoint, or switch to AMap / Baidu / Google with your own key (neither is capped by us).
+
+**Search says "service unreachable"?**
+Neither Photon nor Nominatim could be reached (common on some networks). Set a custom search endpoint in settings, or switch to the AMap engine with your own key.
+
+**Signature conflict / cannot install on upgrade?**
+Different builds (especially debug ones) use different signatures — uninstall first. Since **3.1.1** a fixed release signature is used, so later release builds can be installed over each other.
+
+**Spoofing has no effect?**
+Check that the module is enabled in LSPosed, that the target app is in scope, and restart the target app; the root solution can be set manually in settings.
+
+**Moving to a new phone without redoing every setting?**
+Use "Import / export data". Places and routes, map configuration, cruise speed and motion realism all come along. API keys and the personal gait template are unchecked by default — enable them if you need them.
+
+---
 
 ## Disclaimer & Acceptable Use
 
-1. **Permitted use only.** This project is provided for study, research and communication, and for testing on your own devices/apps or environments you are explicitly authorized to test.
-2. **Prohibited uses** include, but are not limited to: faking attendance or check-ins; forging movement or travel records for rewards; fraud or deception; unauthorized interference with other devices, apps or systems; circumventing third-party security mechanisms; any use violating applicable law or terms of service.
-3. **Simulated data is not real.** All location, motion, satellite, Wi-Fi, cell and sensor values are simulated and must not be used as proof of presence, athletic performance, attendance or any other fact.
-4. **Use at your own risk.** Using this project may violate third-party terms of service and result in account restrictions. Users bear all risks and legal responsibility. The authors accept no liability for any damages.
-5. **No circumvention guarantees.** No guarantee is made that this project can bypass any anti-fraud, detection or security mechanism; no support is provided for such purposes.
-6. **If such tools are prohibited where you live, stop using and delete this project and its derivatives immediately.**
-7. **No warranty**, as set out in the GNU GPLv3.
+**Read this section in full before use. Using this project means you acknowledge and accept all of the following.**
+
+1. **Permitted use only.** This project is provided for study, research and communication, and for testing on your own devices/apps or environments you are explicitly authorized to test — location and coordinate-conversion testing, route replay, app compatibility checks, radio and sensor interface testing, and Android system interface research.
+
+2. **Prohibited uses** include, but are not limited to:
+   - faking attendance or check-ins, or forging movement or travel records to obtain assessments, rewards, subsidies or other benefits;
+   - faking location for fraud, deception, false litigation or to evade supervision;
+   - unauthorized interference with other devices, apps or systems, or circumventing third-party security mechanisms;
+   - any use violating applicable law or third-party terms of service.
+
+3. **Simulated data is not real.** All location, motion, satellite, Wi-Fi, cell, Bluetooth and sensor values produced by this project are simulated; they **do not represent the device's real position or real motion**, and must not be used as proof of presence, athletic performance, attendance or any other fact.
+
+4. **Use at your own risk.** Using this project may violate third-party terms of service and may lead to account restrictions, bans or other consequences. **Users bear all risks and legal responsibility.** The authors and contributors accept no liability for any direct or indirect loss.
+
+5. **No circumvention guarantees.** No guarantee is made that this project can bypass any third-party risk control, detection, anti-fraud or security mechanism; no support is provided for such purposes.
+
+6. **Responsibility for local data and exported files.** Root access, module scope and exported data packages are managed by the user. Any consequence arising from a leaked export file, a device used by others, or misuse of a rooted environment is borne by the user.
+
+7. **If such tools are prohibited where you live, stop using and delete this project and its derivatives immediately.**
+
+8. **No warranty**, as set out in the GNU GPLv3, including but not limited to merchantability, fitness for a particular purpose and non-infringement.
+
+9. **Severability.** If any provision of this section is held invalid or unenforceable, the remaining provisions stay in effect to the maximum extent permitted.
 
 ---
 
-## Credits
+## Credits & License
 
-### Donors
+### Donor acknowledgements
 
-Thanks to the following friends for supporting this project. Donations are entirely voluntary and **do not constitute a purchase of services, nor do they grant any extra features, authorization, or commitment**; everyone using this project enjoys the same rights.
+Thanks to the following friends who previously supported this project. **The current version accepts no donations**; this section is kept purely as a historical acknowledgement.
 
 | Donor | Date |
 | --- | --- |
 | <img src="https://github.com/kgyyds.png?size=64" width="24" height="24" alt="kgyyds" /> [@kgyyds](https://github.com/kgyyds) | 2026-10 |
 
-> GitHub accounts left in the donation note are listed here with avatar and name; otherwise only the name is recorded.
+> Donations are unrelated to project functionality and constitute no purchase of services, custom support or service commitment.
 
 ### Contributors & License
-
-- The app icon is an original work of this project, inspired by the 「缩地青符」 (Shrink-Earth Talisman).
 
 - Thanks to the upstream author (named in the upstream LICENSE as **SuseOAA**), the upstream maintainer [@HuangZhuoRui](https://github.com/HuangZhuoRui), and all upstream contributors.
 - Original work © 2026 SuseOAA; modifications © 2026 ZenQing-Tao.
 - Distributed under [GNU GPLv3](./LICENSE); see [`NOTICE`](./NOTICE) for the modification record.
+- Third-party components (AMap / Baidu / Google Maps / MapLibre / Room / Jetpack Compose, etc.) remain the property of their respective owners — see [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
+- The app icon is an original work of this project, inspired by the 「缩地青符」 (Shrink-Earth Talisman).
 
 **When distributing binaries, provide the corresponding complete source code and retain `LICENSE`, `NOTICE`, and the attribution and disclaimer above.**
 
 ---
 
-## ☕ Buy me a coffee
+## Contributing
 
-If this project has been helpful to you, you are welcome to buy me a coffee. Your support helps keep it maintained.
+- Read [`CONTRIBUTING_EN.md`](./CONTRIBUTING_EN.md) and [`CODE_OF_CONDUCT_EN.md`](./CODE_OF_CONDUCT_EN.md) before submitting;
+- **Only defects in this program itself are accepted** (crashes, malfunctioning features, UI errors, build failures);
+- **No support is provided for adapting to a specific third-party app**, nor for bypassing risk control, anti-cheat or platform verification;
+- Derivatives distributed under the GPLv3 must retain the copyright notice, licence and disclaimer, and publish the corresponding source.
 
-<p align="center">
-  <img src="./docs/donate/usdt-trc20.jpg" alt="USDT (TRC20) donation QR code" width="320" />
-</p>
+---
 
-**USDT (TRC-20)**
+## Feedback
 
-```
-THLn3ZeUEGqMZWxfjxxFqgpMkrSHFhn9uc
-```
+Please report problems via this repository's [Issues](../../issues); report security issues privately as described in [`SECURITY_EN.md`](./SECURITY_EN.md).
 
-> This address accepts **USDT on TRC-20 only**. Do not send any other token or use another network (e.g. ERC-20 / BEP-20) — transfers sent the wrong way cannot be recovered.
->
-> Donations are entirely optional and unlock nothing. This project remains fully free and open source; a donation does not constitute any commercial partnership, custom support, or service commitment.
+> This repository is not affiliated with the upstream author or any third-party community, and does not provide support on their behalf.
