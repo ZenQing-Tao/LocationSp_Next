@@ -119,7 +119,7 @@ LocationSpoofer 基于 **MVVM + Clean Architecture** 构建，代码按职责拆
   * 两种变体统一使用 libxposed 远程偏好 / 远程文件传递完整配置快照；大配置先完成独立文件写入再发布指针。保留最新期望状态，发布失败与重连时重试。不要恢复公共配置文件、主线程 IPC 或自定义 SELinux 授权。
   * MultiDex 兼容安全性：通过动态 ClassLoader 拦截定位组件，并通过 `/proc/self/cmdline` 锁定宿主进程主包名，避免插件或内嵌 Webview 破坏全局上下文。
   * 保持调用栈深度清洗，避免暴露 Xposed 检查痕迹。
-  * **系统适配**：全局方案的系统服务类名、厂商差异一律写在 `hooks/vendor/` 的适配器里，共享 Hook 代码不写死类名。新增或修复某个系统的适配前，先读 [vendor/README.md](xposed/src/main/java/com/vincenthzr/locationspoofer/xposed/hooks/vendor/README.md)（含完整检查清单）与 [ADAPTATION_GUIDE.md](xposed/ADAPTATION_GUIDE.md)，验证后更新 [ADAPTATION_PROGRESS.md](ADAPTATION_PROGRESS.md)。
+  * **系统适配**：全局方案的系统服务类名、厂商差异一律写在 `hooks/vendor/` 的适配器里，共享 Hook 代码不写死类名。新增或修复某个系统的适配前，先读 [vendor/README.md](xposed/src/main/java/io/github/zenqingtao/nearfold/xposed/hooks/vendor/README.md)（含完整检查清单）与 [ADAPTATION_GUIDE.md](xposed/ADAPTATION_GUIDE.md)，验证后更新 [ADAPTATION_PROGRESS.md](ADAPTATION_PROGRESS.md)。
 
 ### 编码规范
 

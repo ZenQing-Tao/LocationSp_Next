@@ -262,7 +262,7 @@ jobs:
             else
               ABI="universal"
             fi
-            cp "$file" "dist/LocationSp_Next-$SCHEME-$ABI.apk"
+            cp "$file" "dist/Nearfold-$SCHEME-$ABI.apk"
           done
           ls -l dist/ || true
           COUNT=$(find dist -name "*.apk" 2>/dev/null | wc -l)
@@ -348,7 +348,7 @@ jobs:
         with:
           tag_name: debug-build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: LocationSp_Next Debug 构建 ${{ github.run_number }}
+          name: Nearfold Debug 构建 ${{ github.run_number }}
           # 预发布：在 Releases 页面会标记为 Pre-release，不会被当成正式版本
           prerelease: true
           body: |
@@ -356,7 +356,7 @@ jobs:
             由 `build-debug-apk.yml` 手动触发产出，使用 **debug 签名**。
 
             - 安装前请**先卸载旧版本**：debug 签名每次可能不同，无法覆盖安装；卸载会清除本地数据
-            - 包名 `com.vincenthzr.locationspoofer`
+            - 包名 `io.github.zenqingtao.nearfold`
             - 默认底图 OSM（无需 Key）；高德 / 百度 / Google 需在「设置 → 地图配置」填入你自己的 Key
             - `scoped`：在 LSPosed 作用域里勾选目标 App；`global`：Hook 系统服务，对全设备生效
 

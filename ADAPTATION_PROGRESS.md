@@ -4,7 +4,7 @@
 只登记在真机上实际测过的结果，没测过的一律写"未验证"，不要凭推测填写。
 
 - 两个方案的区别见 Release 说明：`scoped` = 非全局（Hook 作用域内的目标 App），`global` = 全局（Hook 系统进程）。
-- 全局方案按系统走不同的适配器，架构说明见 [vendor/README.md](xposed/src/main/java/com/vincenthzr/locationspoofer/xposed/hooks/vendor/README.md)，
+- 全局方案按系统走不同的适配器，架构说明见 [vendor/README.md](xposed/src/main/java/io/github/zenqingtao/nearfold/xposed/hooks/vendor/README.md)，
   如何定位系统接口见 [ADAPTATION_GUIDE.md](xposed/ADAPTATION_GUIDE.md)。
 
 - 全局方案实测时，App"系统适配 → Hook 运行状态"页会列出每个组件是否找到类、方法是否挂上，可作为登记依据。

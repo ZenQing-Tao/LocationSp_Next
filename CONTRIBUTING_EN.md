@@ -119,7 +119,7 @@ Before adding new code, decide which module it belongs in: pure business logic/p
   * Both variants use libxposed remote preferences/files for complete snapshots. Finish immutable large-payload files before publishing their pointers. Retain the latest desired state for retries and reconnection. Do not reintroduce public config files, IPC in hook calls, or custom SELinux grants.
   * MultiDex safety: Dynamic ClassLoader hooking locked to the host package via `/proc/self/cmdline`.
   * Maintain clean stack traces and avoid leaving observable inspection points.
-  * **System adaptation**: system service class names and vendor differences for the global scheme live only in the adapters under `hooks/vendor/`; shared hook code never hard-codes class names. Before adding or fixing support for a system, read [vendor/README.md](xposed/src/main/java/com/vincenthzr/locationspoofer/xposed/hooks/vendor/README.md) (includes the full checklist) and [ADAPTATION_GUIDE.md](xposed/ADAPTATION_GUIDE.md), and update [ADAPTATION_PROGRESS.md](ADAPTATION_PROGRESS.md) after verifying.
+  * **System adaptation**: system service class names and vendor differences for the global scheme live only in the adapters under `hooks/vendor/`; shared hook code never hard-codes class names. Before adding or fixing support for a system, read [vendor/README.md](xposed/src/main/java/io/github/zenqingtao/nearfold/xposed/hooks/vendor/README.md) (includes the full checklist) and [ADAPTATION_GUIDE.md](xposed/ADAPTATION_GUIDE.md), and update [ADAPTATION_PROGRESS.md](ADAPTATION_PROGRESS.md) after verifying.
 
 ### Coding Conventions
 
