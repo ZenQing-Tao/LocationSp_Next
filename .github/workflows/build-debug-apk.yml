@@ -75,34 +75,58 @@ jobs:
           "$SDKMANAGER" --install "platform-tools"
 
           # compileSdk 37 可能尚未发布（项目用AGP 9.3.1，compileSdk = 37）。
-          # 这里自适应：优先装37，不存在就退回 runner 上已装的最高版本平台，
+          # 这里自适应：优先用 37.x，拿不到再退回 runner 上已有的最高平台，
           # 并用 compileSdkVersion 覆盖，让构建至少有机会跑起来。
           #
-          # 关键：sdkmanager --list 里 platforms;android-37 这样的「纯大版本」条目
-          # 通常并不存在，实际存在的是带小版本号的条目（android-37.0 / 37.1 / 37.2-betaN）。
-          # 因此这里直接列出 --list 中真实存在的 platforms 条目，按「去掉 beta 后数值最大」
-          # 排序取第一个去安装；只有取不到时才逐个大版本号降级尝试。
+          # 关键坑（2026-12-05 踩过）：
+          #  1) sdkmanager --list 里 platforms;android-37 这样的「纯大版本」条目
+          #     通常并不存在，实际存在的是带小版本号的条目（android-37.0 / 37.1 / 37.2）。
+          #     所以兜底循环里只试 "37" 是永远装不上的，必须试 "37.2"、"37.1"…
+          #  2) --list 里可能列出远端尚未真正可下载的条目（如 android-38.0），
+          #     直接装会 Failed to find package。因此「先装再判断」不可靠，
+          #     必须先看本地已有什么（runner 镜像通常已预装 36/37.x）。
           PLATFORM=""
-          CANDIDATES="$("$SDKMANAGER" --list 2>/dev/null \
-                | sed -n 's/^[[:space:]]*platforms;android-\([0-9][0-9.]*\).*/\1/p' \
+
+          # 步骤 1：优先使用 runner 本地已安装的平台。
+          # runner 镜像一般已预装一组 platforms，直接挑 >=37 的最高版本即可，
+          # 既不依赖网络也不受远端列表误导。
+          LOCAL_PLATFORMS="$(ls "$ANDROID_HOME/platforms" 2>/dev/null \
+                | sed -n 's/^android-\([0-9][0-9.]*\)$/\1/p' \
                 | grep -v -E '(beta|rc|dev)' \
-                | awk -F. '{ printf "%d.%03d\n", $1, $2 }' \
-                | sort -rn | head -n1)"
-          if [ -n "$CANDIDATES" ]; then
-            VER="$(echo "$CANDIDATES" | awk -F. '{ printf "%d.%d", $1, $2 }')"
-            echo ">>> 候选平台: platforms;android-$VER"
-            if "$SDKMANAGER" --install "platforms;android-$VER"; then
-              PLATFORM="$VER"
+                | awk -F. '{ printf "%d.%03d %s\n", $1, ($2==""?0:$2), $0 }' \
+                | sort -rn | awk '{ print $2 }')"
+          echo ">>> 本地已安装平台: ${LOCAL_PLATFORMS:-（无）}"
+          for V in $LOCAL_PLATFORMS; do
+            MAJ="${V%%.*}"
+            if [ "$MAJ" -ge 37 ]; then
+              PLATFORM="$V"
+              echo ">>> 采用本地已安装: android-$V"
+              break
             fi
-          fi
-          # 兜底：按大版本号逐个尝试
-          for CAND in 37 36 35; do
-            [ -n "$PLATFORM" ] && break
-            echo ">>> 尝试 platforms;android-$CAND"
-            "$SDKMANAGER" --install "platforms;android-$CAND" && PLATFORM="$CAND" || true
           done
+
+          # 步骤 2：本地没有 >=37 的，再尝试安装远端真实存在的 37.x 条目。
+          # 注意不能用 --list 里的最大值（可能是 38.0 这种装了会失败的），
+          # 而是从 37 往下按「37.2 / 37.1 / 37.0」的常见命名逐个试。
           if [ -z "$PLATFORM" ]; then
-            echo "警告：未能安装任何平台，继续构建让 Gradle 给出明确报错"
+            for V in 37.2 37.1 37.0 37; do
+              echo ">>> 尝试安装 platforms;android-$V"
+              if "$SDKMANAGER" --install "platforms;android-$V" > /dev/null 2>&1; then
+                PLATFORM="$V"
+                echo ">>> 安装成功: android-$V"
+                break
+              fi
+            done
+          fi
+
+          # 步骤 3：仍未拿到 37.x，才退回本地最低可用的其它版本（会导致降级告警）。
+          if [ -z "$PLATFORM" ] && [ -n "$LOCAL_PLATFORMS" ]; then
+            PLATFORM="$(echo "$LOCAL_PLATFORMS" | head -n1)"
+            echo ">>> 37.x 不可用，退回本地平台 android-$PLATFORM"
+          fi
+
+          if [ -z "$PLATFORM" ]; then
+            echo "警告：未能确定任何平台，继续构建让 Gradle 给出明确报错"
             echo "COMPILE_SDK=36" >> "$GITHUB_OUTPUT"
           else
             echo "COMPILE_SDK=$PLATFORM" >> "$GITHUB_OUTPUT"
