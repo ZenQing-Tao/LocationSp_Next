@@ -306,6 +306,38 @@ class BaiduMapControllerImpl(
     }
 }
 
+/**
+ * 百度 SDK 的初始化解锁成懒加载。
+ *
+ * `SDKInitializer.initialize()` 会加载 so 库、注册定位与网络组件、读取授权配置，
+ * 这部分开销放在 `Application.onCreate` 里是纯阻塞首帧的。而默认底图是
+ * OpenFreeMap，绝大多数用户整个生命周期都不会切到百度底图，因此这笔钱不该在启动时付。
+ *
+ * 调用点在 [BaiduMapViewContainer] 创建 `TextureMapView` 之前 —— 这是百度 SDK
+ * 在代码里唯一的真实使用点，比它更早初始化没有意义。
+ *
+ * 隐私同意与坐标类型（GCJ02）已在 `LocationApp.onCreate` 里先行设置好：
+ * 那两步只是写配置、无副作用，留在启动期可以确保无论谁先初始化都不会漏掉合规前置。
+ */
+private fun ensureBaiduInitialized(context: Context) {
+    if (baiduInitialized) return
+    synchronized(baiduInitLock) {
+        if (baiduInitialized) return
+        try {
+            com.baidu.mapapi.SDKInitializer.initialize(context.applicationContext)
+        } catch (e: Throwable) {
+            // 初始化失败不阻断 UI：TextureMapView 会自行报错，至少不会白屏崩掉整个页面。
+            e.printStackTrace()
+        }
+        baiduInitialized = true
+    }
+}
+
+private val baiduInitLock = Any()
+
+@Volatile
+private var baiduInitialized = false
+
 @Composable
 fun BaiduMapViewContainer(
     context: Context,
@@ -316,6 +348,7 @@ fun BaiduMapViewContainer(
     onControllerCreated: (AppMapController) -> Unit
 ) {
     val baiduMapView = remember {
+        ensureBaiduInitialized(context)
         TextureMapView(context)
     }
 

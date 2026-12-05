@@ -24,6 +24,7 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.FillLayer
@@ -599,6 +600,29 @@ private fun ensureMapLibreInitialized(context: Context) {
 private val DARK_CANVAS_COLOR = 0xFF0A0A0B.toInt()
 private val LIGHT_CANVAS_COLOR = 0xFFF6F8FA.toInt()
 
+/**
+ * 交给系统字体渲染的表意文字（汉字/日文/韩文）字体族。
+ *
+ * 为什么这么做：样式里的标注是双语叠排（name:latin 与 name:nonlatin 用 \n 拼接），
+ * 凡出现一个新汉字就要去 CDN 拉一次对应的 glyph range.pbf。实测单个 CJK range
+ * 76 KB / 3.97 s，而首屏地名一次就能触发多个 range —— 这是冷启动第二大的等待来源
+ * （仅次于瓦片本身）。
+ *
+ * 开启本地表意字体后，MapLibre 不再请求 CJK 字形，汉字直接由 Android 的
+ * `sans-serif` 渲染（系统字体链里 zh-Hans 落到 NotoSansCJK）。拉丁标注不受影响，
+ * 仍走样式自带的 glyph。
+ *
+ * 注意：这个开关**不是** Style.Builder 的参数。MapLibre 13.6.1 里
+ * `Style.Builder` 没有 `withLocalIdeographFontFamily`（早前的分析文档里那条 1 行改法
+ * 是错的，已实测 javap 确认）；正确入口是 `MapLibreMapOptions.localIdeographFontFamily(String)`，
+ * 且必须在构造 MapView 时通过第二个构造参数传入。
+ */
+private const val LOCAL_IDEOGRAPH_FONT_FAMILY = "sans-serif"
+
+/** 构造带本地表意字体的 MapView 选项。 */
+private fun mapLibreOptions(): MapLibreMapOptions = MapLibreMapOptions()
+    .localIdeographFontFamily(LOCAL_IDEOGRAPH_FONT_FAMILY)
+
 @Composable
 fun OsmMapViewContainer(
     context: Context,
@@ -610,7 +634,7 @@ fun OsmMapViewContainer(
 ) {
     val mapView = remember {
         ensureMapLibreInitialized(context)
-        MapView(context).apply {
+        MapView(context, mapLibreOptions()).apply {
             // MapView 自己没设背景色时，底层用的是视图默认的浅色。
             // 而深色样式的 background 层（#0a0a0b）要等 setStyle 的异步解析完成才会画上去，
             // 于是深色主题下开屏会先露出一块浅色底再被深色覆盖——观感上就是「闪一下」。
