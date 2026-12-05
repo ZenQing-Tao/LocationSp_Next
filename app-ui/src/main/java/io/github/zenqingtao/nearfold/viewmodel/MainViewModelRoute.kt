@@ -267,27 +267,20 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
                 if (result != null && result.paths.isNotEmpty()) {
                     val path = result.paths[0]
                     val segmentPoints = mutableListOf<RoutePoint>()
-                    val stepEndIndices = mutableListOf<Int>()
                     for (step in path.steps) {
                         for (polyline in step.polyline) {
                             segmentPoints.add(
                                 RoutePoint(
                                     polyline.latitude,
-                                    polyline.longitude,
-                                    0.0
+                                    polyline.longitude
                                 )
                             )
                         }
-                        if (segmentPoints.isNotEmpty()) {
-                            stepEndIndices.add(segmentPoints.size - 1)
-                        }
                     }
-                    val trafficLights = path.totalTrafficlights
-                    if (trafficLights > 0 && stepEndIndices.isNotEmpty()) {
-                        stepEndIndices.shuffled().take(trafficLights).forEach { idx ->
-                            segmentPoints[idx] = segmentPoints[idx].copy(waitSec = 15.0)
-                        }
-                    }
+                    // 3.3.0：移除了此处基于 path.totalTrafficlights 的「路口等待」写入。
+                    // 原逻辑给随机路段打上 waitSec = 15.0，但配速推进完全由 PaceProfile
+                    // 按里程驱动，没有任何环节读取该字段，实际不产生等待效果。
+                    // 真要模拟路口等待，需在 PaceProfile 时间轴上插入零速度区间。
                     allRealPoints.addAll(segmentPoints)
                 } else {
                     hasError = true
