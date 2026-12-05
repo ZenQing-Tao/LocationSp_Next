@@ -622,6 +622,21 @@ private const val LOCAL_IDEOGRAPH_FONT_FAMILY = "sans-serif"
 /** 构造带本地表意字体的 MapView 选项。 */
 private fun mapLibreOptions(): MapLibreMapOptions = MapLibreMapOptions()
     .localIdeographFontFamily(LOCAL_IDEOGRAPH_FONT_FAMILY)
+    // 必须用 TextureView 渲染，不能用默认的 GLSurfaceView。
+    //
+    // 原因：GLSurfaceView 的内容走的是独立 Surface，**不在 Compose 的绘制记录里**。
+    // 而底栏的液态玻璃（miuix 的 drawBackdrop）原理是先把下层内容录进一个 layer，
+    // 再在底栏位置重绘并做模糊/折射。抓不到 GLSurfaceView 的地图内容，
+    // 就只能模糊到 Compose 自己的背景色 —— 于是玻璃板看上去是一块死板的半透明色块，
+    // 与地图毫无关系。这正是 issue #7「液态玻璃底栏渲染错误」的成因。
+    //
+    // TextureView 的内容参与正常的 View 绘制与合成，drawBackdrop 才能录到地图。
+    // 代价是 TextureView 比 GLSurfaceView 多一次显存拷贝，在中低端机上开销略高；
+    // 但地图是本应用的主界面，玻璃板能不能透出地图是可见性更强的体验点。
+    //
+    // 参考：百度的 TextureMapView 与这里同理，是为了解决 SurfaceView 叠加时的
+    // 穿透/黑屏问题。
+    .textureMode(true)
 
 @Composable
 fun OsmMapViewContainer(
