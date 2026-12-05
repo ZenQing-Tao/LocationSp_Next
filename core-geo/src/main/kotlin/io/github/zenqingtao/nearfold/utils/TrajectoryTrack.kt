@@ -64,8 +64,10 @@ class TrajectoryTrack(val points: List<TrajectoryPoint>) {
         }
         var lo = 0
         var hi = points.size - 1
+        // 注意 mid 必须上取整（+1）。下取整配合 `lo = mid` 在 lo=0/hi=1 时会原地打转：
+        // mid 恒等于 0，lo 永远不前进 → 死循环。这正是本条测试套件整体超时的原因。
         while (lo < hi) {
-            val mid = (lo + hi) / 2
+            val mid = (lo + hi + 1) / 2
             if (points[mid].tOffsetSec <= elapsedSec) lo = mid else hi = mid - 1
         }
         val a = points[lo]
@@ -88,8 +90,9 @@ class TrajectoryTrack(val points: List<TrajectoryPoint>) {
         if (points.size < 2) return 0.0
         var lo = 0
         var hi = points.size - 1
+        // 同 positionAt：mid 必须上取整，否则 lo=0/hi=1 时死循环。
         while (lo < hi) {
-            val mid = (lo + hi) / 2
+            val mid = (lo + hi + 1) / 2
             if (points[mid].tOffsetSec <= elapsedSec) lo = mid else hi = mid - 1
         }
         val a = points[lo]
