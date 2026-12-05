@@ -73,39 +73,8 @@ class MapLibreControllerImpl(
      *
      * 默认 `false` 保持既有调用点的行为不变。
      */
-    initialDark: Boolean = false,
-    /**
-     * 底图首帧绘制完成的回调。
-     *
-     * 用于驱动 UI 的「正在加载底图」提示：MapLibre 的 `getMapAsync` 只保证
-     * 地图对象可用，此时样式尚未解析、瓦片一块未拉，屏幕上只有一块纯底色。
-     * 真正的第一帧画出来时触发本回调，提示才有依据收起来。
-     *
-     * 只触发一次；若地图在首帧前就被销毁则不会触发（调用方需自行兜底）。
-     */
-    private val onFirstFrameDrawn: (() -> Unit)? = null
+    initialDark: Boolean = false
 ) : AppMapController {
-
-    /** 首帧渲染信号是否已经发出，保证只回调一次。 */
-    private var firstFrameNotified = false
-
-    /**
-     * 挂载「首帧渲染完成」监听。
-     *
-     * 用 fullyRendered 作为判定条件而不是「任意一帧」：
-     * 样式解析完到瓦片到位之间还会经历若干空帧，那些帧画出来的仍是纯底色，
-     * 过早收掉提示会让用户看到「提示消失但地图还是空」。
-     */
-    private fun listenFirstFrame(style: Style) {
-        if (firstFrameNotified) return
-        val listener = org.maplibre.android.maps.MapLibreMap.OnDidFinishRenderingFrameListener { fullyRendered ->
-            if (!fullyRendered || firstFrameNotified) return@OnDidFinishRenderingFrameListener
-            firstFrameNotified = true
-            map.removeOnDidFinishRenderingFrameListener(this@OnDidFinishRenderingFrameListener)
-            onFirstFrameDrawn?.invoke()
-        }
-        map.addOnDidFinishRenderingFrameListener(listener)
-    }
 
     private var isDarkMode: Boolean = initialDark
     private var currentMapType: AppMapType = AppMapType.NORMAL
@@ -480,9 +449,6 @@ class MapLibreControllerImpl(
         }
         map.setStyle(builder) { style ->
             rebuildOverlays(style)
-            // 样式解析完成后才开始等待首帧渲染。
-            // 必须放在 setStyle 回调里：样式没解析完时监听器收不到有意义的帧事件。
-            listenFirstFrame(style)
         }
     }
 
@@ -733,11 +699,40 @@ fun OsmMapViewContainer(
                     val controller = MapLibreControllerImpl(
                         map = map,
                         context = context,
-                        initialDark = isDark,
-                        onFirstFrameDrawn = onMapLoaded
+                        initialDark = isDark
                     )
                     controller.setMapType(AppMapType.NORMAL)
                     controller.setDarkMode(isDark, context)
+
+                    // 上面两行会走到 setStyle（异步解析样式），监听器挂在其后：
+                    // 此刻样式尚未加载完成，OnDidFinishLoadingStyleListener 必能收到，不会漏事件。
+                    //
+                    // 「底图可见」的判定只能放在容器里：这些 add/remove 方法定义在 MapView 上，
+                    // 而 controller 只持有 MapLibreMap，拿不到它们。
+                    //
+                    // 判定条件是「样式已加载」+「整图渲染完成」两个叠加：
+                    // onCreate 后即使还没 setStyle，空白地图也会渲染出 fully=true 的空帧，
+                    // 只看渲染标志会提前收掉提示，用户仍盯着空屏。
+                    var styleLoaded = false
+                    val styleListener = MapView.OnDidFinishLoadingStyleListener {
+                        styleLoaded = true
+                    }
+                    mapView.addOnDidFinishLoadingStyleListener(styleListener)
+
+                    // 用可空变量持有监听器自身，回调里靠它自我移除。
+                    //
+                    // 不能写 removeOnDidFinishRenderingMapListener(this)：
+                    // 这里处于 `mapView.apply { ... }` 内部，`this` 指的是 mapView 本身
+                    // （apply 的接收者），传进去等于「从 mapView 上移除 mapView」，
+                    // 类型不符且无效，监听器会一直挂着反复回调。
+                    var renderListener: MapView.OnDidFinishRenderingMapListener? = null
+                    renderListener = MapView.OnDidFinishRenderingMapListener { fully ->
+                        if (!fully || !styleLoaded) return@OnDidFinishRenderingMapListener
+                        mapView.removeOnDidFinishLoadingStyleListener(styleListener)
+                        renderListener?.let { mapView.removeOnDidFinishRenderingMapListener(it) }
+                        onMapLoaded()
+                    }
+                    renderListener?.let { mapView.addOnDidFinishRenderingMapListener(it) }
                     onControllerCreated(controller)
                     onMapReady(controller)
                 }
