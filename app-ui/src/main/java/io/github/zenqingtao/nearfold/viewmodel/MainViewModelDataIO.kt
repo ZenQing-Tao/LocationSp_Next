@@ -463,8 +463,8 @@ internal fun MainViewModel.exportEnvironmentData(
                     // mapPickMode 在 Repository 层是枚举，写文件时存名字
                     mapPickMode = settingsRepository.mapPickMode.name,
                     keepLastMapPosition = settingsRepository.keepLastMapPosition,
-                    customTileUrl = settingsRepository.customTileUrl,
-                    customSearchUrl = settingsRepository.customSearchUrl,
+                    customTileUrl = settingsRepository.getCustomTileUrl(),
+                    customSearchUrl = settingsRepository.getCustomSearchUrl(),
                     // 路线模拟（图1 里选过的运行模式与巡航档位）
                     routeRunMode = settingsRepository.routeRunMode,
                     routeSimMode = settingsRepository.routeSimMode,
@@ -685,8 +685,8 @@ internal fun MainViewModel.applyImportPackage(
                             io.github.zenqingtao.nearfold.data.model.MapPickMode.fromName(it)
                     }
                     s.keepLastMapPosition?.let { settingsRepository.keepLastMapPosition = it }
-                    s.customTileUrl?.let { settingsRepository.customTileUrl = it }
-                    s.customSearchUrl?.let { settingsRepository.customSearchUrl = it }
+                    s.customTileUrl?.let { settingsRepository.setCustomTileUrl(it) }
+                    s.customSearchUrl?.let { settingsRepository.setCustomSearchUrl(it) }
 
                     s.routeRunMode?.let { settingsRepository.routeRunMode = it }
                     s.routeSimMode?.let { settingsRepository.routeSimMode = it }
